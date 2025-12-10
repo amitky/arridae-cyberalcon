@@ -8,6 +8,8 @@ import com.cyberalcon.service.PasswordService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+
 @Component
 public class AdminSeederScript implements CommandLineRunner {
 
@@ -27,10 +29,13 @@ public class AdminSeederScript implements CommandLineRunner {
             UserAccount admin = new UserAccount();
             admin.setUsername("admin2");
             admin.setEmail("admin2@system.com");
-            admin.setPassword(passwordService.hashPassword("Admin@2"));
+            admin.setPasswordHash(passwordService.hashPassword("Admin@2"));
             admin.setRoles("ADMIN");
             admin.setActive(true);
             admin.setLocked(false);
+            admin.setCreatedAt(LocalDateTime.now());
+            admin.setUpdatedAt(LocalDateTime.now());
+            
 
             userRepo.save(admin);
 
