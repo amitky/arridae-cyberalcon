@@ -4,7 +4,6 @@ import com.cyberalcon.dto.LoginRequest;
 import com.cyberalcon.dto.LoginResponse;
 import com.cyberalcon.entity.UserAccount;
 import com.cyberalcon.repository.UserAccountRepository;
-import com.cyberalcon.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
