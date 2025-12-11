@@ -1,14 +1,18 @@
 package com.cyberalcon.exception;
 
+import com.cyberalcon.dto.ApiResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.WebRequest;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -29,12 +33,34 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, "BUSINESS_ERROR", ex.getMessage(), request);
     }
 
-    // Validation errors (DTO @Valid)
+    /**
+     * Handles @Valid validation errors for all controllers.
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiErrorResponse> handleValidationException(MethodArgumentNotValidException ex, WebRequest request) {
-        String message = ex.getBindingResult().getFieldErrors().get(0).getDefaultMessage();
-        log.warn("Validation error: {}", message);
-        return buildResponse(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", message, request);
+    public ResponseEntity<Object> handleValidationErrors(MethodArgumentNotValidException ex) {
+
+        Map<String, String> errors = new HashMap<>();
+
+        // Extract each field error and map: field -> message
+        for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
+            errors.put(fieldError.getField(), fieldError.getDefaultMessage());
+        }
+
+        // Final response format
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", false);
+        response.put("errors", errors);
+
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    // Login Wrong → 401
+    @ExceptionHandler(LoginFailedException.class)
+    public ResponseEntity<ApiResponse<?>> handleLoginFailed(LoginFailedException ex) {
+        return new ResponseEntity<>(
+                new ApiResponse<>(false, ex.getMessage(), null),
+                HttpStatus.UNAUTHORIZED
+        );
     }
 
     // Handle IllegalArgumentException (bad input)
