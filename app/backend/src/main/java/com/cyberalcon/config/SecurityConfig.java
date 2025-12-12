@@ -37,14 +37,19 @@ public class SecurityConfig {
                 )
 
                 // Public and protected API rules
+                .formLogin(form -> form.disable())   // disable default login form
+                .httpBasic(basic -> basic.disable()) // disable basic auth
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers(
+                                "/api/auth/login",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+                        //New — require authentication with token only
+                        .requestMatchers("/api/health").authenticated()
                         .anyRequest().authenticated()
                 )
-
-                // Add JWT filter before Spring's default authentication handler
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
-
         return http.build();
     }
 }
