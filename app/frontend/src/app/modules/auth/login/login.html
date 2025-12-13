@@ -1,8 +1,77 @@
-<!-- src/app/app.component.html -->
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="#">MyApp</a>
-    </div>
-</nav>
+<section class="vh-100 bg-light">
 
-<button class="btn btn-primary mt-3">Bootstrap Button</button>
+    @if(isError){
+    <div class="alert alert-danger custom-alert">
+        <strong>{{errorMsg}}</strong>
+    </div>
+    }
+
+    @if(isSuccess){
+    <div class="alert alert-success custom-alert">
+        <strong>{{successMsg}}</strong>
+    </div>
+    }
+
+    <div class="container-fluid h-100">
+        <div class="row d-flex justify-content-center align-items-center h-100">
+            <div class="col-12 col-sm-6 col-md-6 col-lg-6 col-xl-4 pt-3">
+                <div class="card rounded-3 border-1 text-black overflow-hidden">
+                    <div class="card-body p-2">
+
+                        <div class="text-center">
+                            <h4 class="my-4 text-muted">Welcome to CyberAlcon</h4>
+                        </div>
+                        <form class="p-3" id="userForm" [formGroup]="useForm">
+                            <div class="mb-2">
+                                <label class="form-label">Username <span style="color: red;">*</span></label>
+                                <input type="text" (input)="removeSpacesForUsername($event)" class="form-control"
+                                    formControlName="username" placeholder="Enter username" [ngClass]="{
+                  'border-danger': useForm.controls['username'].touched && useForm.controls['username'].invalid
+                }" />
+
+                                @if (useForm.controls['username'].touched &&
+                                useForm.controls['username'].errors?.['required']) {
+                                <div class="text-danger">username is required</div>
+                                }
+                                <!-- pattern="^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$" -->
+
+                                <!-- @if (useForm.controls['username'].touched &&
+                                useForm.controls['username'].errors?.['pattern']) {
+                                <div class="text-danger">invalid username!!!</div>
+                                } -->
+                            </div>
+
+                            <div class="mb-2 position-relative">
+                                <label class="form-label">Password <span style="color: red;">*</span></label>
+
+                                <input [type]="passwordType" (input)="removeSpacesForPassword($event)"
+                                    class="form-control" formControlName="pwd" placeholder="Enter password" [ngClass]="{
+                  'border-danger': useForm.controls['pwd'].touched && useForm.controls['pwd'].invalid
+                }" />
+
+                                @if (useForm.controls['pwd'].touched && useForm.controls['pwd'].errors?.['required']) {
+                                <div class="text-danger">password is required</div>
+                                }
+
+                                <i [class]="visiblePassword ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'"
+                                    id="togglePassword" (click)=isVisible()> </i>
+
+                                <div class="pt-2 text-end">
+                                    <a class="text-muted">Forgot password?</a>
+                                </div>
+                            </div>
+
+                            <div class="text-center pt-3 mb-4">
+                                <button type="button" class="btn btn-primary px-4" style="width: 100%;"
+                                    [disabled]="useForm.invalid" (click)="loginOnSubmit()">
+                                    Log in
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
