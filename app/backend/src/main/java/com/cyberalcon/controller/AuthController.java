@@ -5,29 +5,53 @@ import com.cyberalcon.dto.LoginRequest;
 import com.cyberalcon.dto.LoginResponse;
 import com.cyberalcon.security.JwtUtil;
 import com.cyberalcon.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import static com.cyberalcon.common.util.RequestUtils.getClientIp;
+import static com.cyberalcon.common.util.RequestUtils.getClientDevice;
 
+/**
+ * AuthController
+ *
+ * Responsible for handling authentication-related APIs.
+ * This controller acts only as an orchestration layer:
+ *  - Accepts requests
+ *  - Delegates authentication logic to service
+ *  - Generates JWT after successful login
+ *
+ * No business logic or database access should exist here.
+ */
 @RestController
-@RequestMapping("/api/auth")
 @RequiredArgsConstructor
 @Slf4j
+@RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthService authService;
 
     private final JwtUtil jwtUtil;
 
+    // Login API
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<?>> login(@Valid @RequestBody LoginRequest loginRequest) {
-        log.info("Login API triggered for username: {}", loginRequest.getUsername());
+    public ResponseEntity<ApiResponse<LoginResponse>> login(
+            @Valid @RequestBody LoginRequest loginRequest,
+            HttpServletRequest httpRequest) {
 
-        LoginResponse loginData = authService.validateCredentials(loginRequest);
+        log.info("Login API triggered");
+        log.debug("Login API triggered for username: {}", loginRequest.getUsername());
 
-        // Add token after success
+        // Delegate authentication and audit handling to service layer
+        LoginResponse loginData = authService.validateCredentials(
+                loginRequest,
+                getClientIp(httpRequest), // Extract client IP
+                getClientDevice(httpRequest)); // Extract user-agent / device info
+
+        // Generate JWT token after successful authentication
         String token = jwtUtil.generateToken(
                 loginData.getUsername(),
                 loginData.getRoles()
@@ -35,8 +59,8 @@ public class AuthController {
 
         loginData.setToken(token);
 
-        return ResponseEntity.ok(
-                new ApiResponse<>(true, "Login successful", loginData)
-        );
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(new ApiResponse<>(true, "Login successful", loginData));
     }
 }

@@ -1,5 +1,7 @@
 package com.cyberalcon.service;
 
+import com.cyberalcon.audit.dto.LoginStatus;
+import com.cyberalcon.audit.service.LoginAuditService;
 import com.cyberalcon.dto.LoginRequest;
 import com.cyberalcon.dto.LoginResponse;
 import com.cyberalcon.entity.UserAccount;
@@ -10,33 +12,62 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class AuthService {
 
     private final UserAccountRepository userRepo;
-
     private final BCryptPasswordEncoder passwordEncoder;
+    private final LoginAuditService loginAuditService;
 
-    public LoginResponse validateCredentials(LoginRequest request) {
+    // Validates login credentials and records audit entries.
+    public LoginResponse validateCredentials(LoginRequest request, String clientIp, String userAgent) {
 
-        log.info("Login attempt for user: {}", request.getUsername());
+        log.info("Login attempt received into service layer");
+        log.debug("Login attempt for username: {}", request.getUsername());
 
         UserAccount user = userRepo.findByUsername(request.getUsername())
                 .orElseThrow(() -> {
-                    log.warn("Login failed: user '{}' not found", request.getUsername());
+                    log.warn("Login failed: user not found");
                     return new LoginFailedException("Invalid username or password");
                 });
 
+        // Password verification
         boolean passwordMatchResult = passwordEncoder.matches(request.getPassword(), user.getPasswordHash());
 
         if (!passwordMatchResult) {
-            log.warn("Login failed: invalid password for username '{}'", request.getUsername());
+            log.warn("Login failed: invalid password for username ");
+
+            // FAILURE AUDIT
+            loginAuditService.recordLoginAttempt(
+                    user.getId(),
+                    LoginStatus.FAILURE,
+                    clientIp,
+                    userAgent
+            );
             throw new LoginFailedException("Invalid username or password");
         }
 
-        log.info("Login successful for username: {}", request.getUsername());
+        log.info("Login successful ");
+
+        // SUCCESS AUDIT
+        try {
+            loginAuditService.recordLoginAttempt(
+                    user.getId(),
+                    LoginStatus.SUCCESS,
+                    clientIp,
+                    userAgent
+            );
+        } catch (Exception ex) {
+            log.error("Login audit failed for userId={}", user.getId(), ex);
+        }
+
+        // Update last login timestamp
+        user.setLastLoginAt(LocalDateTime.now());
+        userRepo.save(user);
 
         return new LoginResponse(
                 user.getUsername(),
