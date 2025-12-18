@@ -1,5 +1,7 @@
 package com.cyberalcon.service;
 
+import com.cyberalcon.audit.dto.LoginStatus;
+import com.cyberalcon.audit.service.LoginAuditService;
 import com.cyberalcon.dto.LoginRequest;
 import com.cyberalcon.dto.LoginResponse;
 import com.cyberalcon.entity.UserAccount;
@@ -27,17 +29,21 @@ class AuthServiceTest {
     @Mock
     private BCryptPasswordEncoder passwordEncoder;
 
+    @Mock
+    private LoginAuditService loginAuditService;
+
     @InjectMocks
     private AuthService authService;
 
     private LoginRequest request;
     private UserAccount user;
 
+    private final String clientIp = "127.0.0.1";
+    private final String userAgent = "JUnit-Test";
+
     @BeforeEach
     void setUp() {
-        request = new LoginRequest();
-        request.setUsername("kanha02");
-        request.setPassword("Kanha@02");
+        request = new LoginRequest("kanha02", "Kanha@02");
 
         user = new UserAccount();
         user.setId(1L);
@@ -59,7 +65,7 @@ class AuthServiceTest {
         when(passwordEncoder.matches("Kanha@02", user.getPasswordHash()))
                 .thenReturn(true);
 
-        LoginResponse response = authService.validateCredentials(request);
+        LoginResponse response = authService.validateCredentials(request, clientIp, userAgent);
 
         assertNotNull(response);
         assertEquals("kanha02", response.getUsername());
@@ -79,7 +85,7 @@ class AuthServiceTest {
 
         LoginFailedException ex = assertThrows(
                 LoginFailedException.class,
-                () -> authService.validateCredentials(request)
+                () -> authService.validateCredentials(request, clientIp, userAgent)
         );
 
         assertEquals("Invalid username or password", ex.getMessage());
@@ -100,7 +106,7 @@ class AuthServiceTest {
 
         LoginFailedException ex = assertThrows(
                 LoginFailedException.class,
-                () -> authService.validateCredentials(request)
+                () -> authService.validateCredentials(request, clientIp, userAgent)
         );
 
         assertEquals("Invalid username or password", ex.getMessage());

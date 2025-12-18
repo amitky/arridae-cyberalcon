@@ -15,8 +15,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -51,7 +51,7 @@ class AuthControllerTest {
                 null
         );
 
-        when(authService.validateCredentials(any(LoginRequest.class)))
+        when(authService.validateCredentials(any(LoginRequest.class), anyString(), anyString()))
                 .thenReturn(serviceResponse);
 
         when(jwtUtil.generateToken(eq("kanha02"), eq("ADMIN")))
@@ -60,6 +60,7 @@ class AuthControllerTest {
         // when & then
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .header("User-Agent", "JUnit-Test")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
@@ -68,6 +69,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.data.email").value("kanha@cyberalcon.com"))
                 .andExpect(jsonPath("$.data.roles").value("ADMIN"))
                 .andExpect(jsonPath("$.data.token").value("dummy-jwt-token"));
+
     }
 
     @Test
@@ -81,6 +83,7 @@ class AuthControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.errors.username").exists());
+        verifyNoInteractions(authService);
     }
 
     @Test
@@ -94,6 +97,7 @@ class AuthControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.errors.password").exists());
+        verifyNoInteractions(authService);
     }
 
 }
