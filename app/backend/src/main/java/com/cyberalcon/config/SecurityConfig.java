@@ -45,8 +45,13 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
+
+                        // User Management — SUPER ADMIN ONLY
+                        .requestMatchers("/api/users/**").hasRole("ADMIN")
+
                         //New — require authentication with token only
-                        .requestMatchers("/api/health").authenticated()
+                        .requestMatchers("/api/health").hasRole("ADMIN")
+
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

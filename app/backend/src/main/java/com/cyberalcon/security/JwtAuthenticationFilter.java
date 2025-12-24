@@ -7,12 +7,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -39,16 +41,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             // Get username from token
             String username = jwtUtil.extractUsername(token);
+            String role = jwtUtil.extractRoles(token);
 
             // Validate token
-            if (username != null && jwtUtil.isTokenValid(token)) {
+            if (username != null && jwtUtil.isTokenValid(token)
+                && SecurityContextHolder.getContext().getAuthentication() == null){
 
-                //THIS IS THE PART YOU MUST ADD
+                List<SimpleGrantedAuthority> authorities =
+                        List.of(new SimpleGrantedAuthority("ROLE_" + role));
+
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
-                                username, // principal
-                                null,     // no credentials
-                                null      // authorities (null = no roles for now)
+                                username,
+                                null,
+                                authorities
                         );
 
                 authToken.setDetails(
@@ -69,4 +75,3 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 }
 
- 
