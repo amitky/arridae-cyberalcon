@@ -1,8 +1,6 @@
 package com.cyberalcon.entity;
 
 public enum UserType {
-    ADMIN,
-    USER,
-    CLIENT
+    INTERNAL_USER,
+    CLIENT_USER
 }
- 
