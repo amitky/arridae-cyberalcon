@@ -6,6 +6,7 @@ import com.cyberalcon.exception.BusinessException;
 import com.cyberalcon.repository.UserAccountRepository;
 import com.cyberalcon.usermanagement.dto.CreateUserRequest;
 import com.cyberalcon.usermanagement.dto.PagedResponse;
+import com.cyberalcon.usermanagement.dto.UpdateUserRequest;
 import com.cyberalcon.usermanagement.dto.UserListResponse;
 import com.cyberalcon.usermanagement.service.UserManagementService;
 import jakarta.validation.Valid;
@@ -14,8 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
@@ -61,5 +60,28 @@ public class UserManagementController {
                 new ApiResponse<>(true, "User created successfully", response)
         );
     }
+    @PutMapping("/{userId}")
+    public ResponseEntity<ApiResponse<UserListResponse>> updateUser(
+            @PathVariable Long userId,
+            @Valid @RequestBody UpdateUserRequest request,
+            Authentication authentication) {
+
+        if (authentication == null) {
+            throw new BusinessException("Unauthorized: missing token");
+        }
+
+        String adminUsername = authentication.getName();
+
+        UserAccount admin = userAccountRepository.findByUsername(adminUsername)
+                .orElseThrow(() -> new BusinessException("Invalid admin"));
+
+        UserListResponse response =
+                userManagementService.updateUser(userId, request, admin.getId());
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "User updated successfully", response)
+        );
+    }
+
 
 }
