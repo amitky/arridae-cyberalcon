@@ -28,4 +28,9 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     ORDER BY u.id ASC
 """)
     Page<UserListResponse> findAllUsersForManagement(Pageable pageable);
+
+    boolean existsByUsername(String username);
+
+    boolean existsByEmail(String email);
+
 }

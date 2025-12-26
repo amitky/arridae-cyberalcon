@@ -1,12 +1,18 @@
 package com.cyberalcon.usermanagement.controller;
 
 import com.cyberalcon.common.ApiResponse;
+import com.cyberalcon.entity.UserAccount;
+import com.cyberalcon.exception.BusinessException;
+import com.cyberalcon.repository.UserAccountRepository;
+import com.cyberalcon.usermanagement.dto.CreateUserRequest;
 import com.cyberalcon.usermanagement.dto.PagedResponse;
 import com.cyberalcon.usermanagement.dto.UserListResponse;
 import com.cyberalcon.usermanagement.service.UserManagementService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +24,8 @@ import java.util.List;
 public class UserManagementController {
 
     private final UserManagementService userManagementService;
+
+    private final UserAccountRepository userAccountRepository;
 
     // Get All Users API
     @GetMapping
@@ -33,4 +41,25 @@ public class UserManagementController {
                 new ApiResponse<>(true, "Users fetched successfully", response)
         );
     }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<UserListResponse>> createUser(
+            @Valid @RequestBody CreateUserRequest request,
+            Authentication authentication) {
+
+        // Extract admin username from JWT
+        String adminUsername = authentication.getName();
+
+        UserAccount admin =
+                userAccountRepository.findByUsername(adminUsername)
+                        .orElseThrow(() -> new BusinessException("Invalid admin"));
+
+        UserListResponse response =
+                userManagementService.createUser(request, admin.getId());
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "User created successfully", response)
+        );
+    }
+
 }
