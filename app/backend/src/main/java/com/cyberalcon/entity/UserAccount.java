@@ -1,13 +1,16 @@
 package com.cyberalcon.entity;
 
+import com.cyberalcon.client.entity.Client;
+import com.cyberalcon.usermanagement.dto.UserType;
 import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Data
+
 @Entity
 @Table(name = "user_account")
+@Data
 public class UserAccount {
 
     @Id
@@ -17,25 +20,57 @@ public class UserAccount {
     @Column(nullable = false, unique = true)
     private String username;
 
+    @Column(unique = true)
     private String email;
+
+    @Column(name = "first_name", nullable = false)
+    private String firstName;
+
+    @Column(name = "last_name", nullable = false)
+    private String lastName;
 
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
-    private String roles;
+    @Column(nullable = false)
+    private String roles; // ADMIN / USER / SUPER_ADMIN
 
-    @Column(name = "is_active")
+    @Enumerated(EnumType.STRING)
+    @Column(name = "user_type", nullable = false)
+    private UserType userType;
+
+    // Proper relation
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_id")
+    private Client client;
+
+    @Column(name = "created_by", nullable = false)
+    private Long createdBy;
+
+    @Column(name = "is_active", nullable = false)
     private boolean active;
 
-    @Column(name = "is_locked")
+    @Column(name = "is_locked", nullable = false)
     private boolean locked;
 
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
-    @Column(name = "created_at", updatable = false, insertable = true)
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @PrePersist
+    void onCreate() {
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
 }
+

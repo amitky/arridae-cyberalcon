@@ -1,4 +1,4 @@
-package com.cyberalcon.dto;
+package com.cyberalcon.common;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
