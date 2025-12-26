@@ -1,13 +1,16 @@
 package com.cyberalcon.entity;
 
+import com.cyberalcon.client.entity.Client;
+import com.cyberalcon.usermanagement.dto.UserType;
 import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Data
+
 @Entity
 @Table(name = "user_account")
+@Data
 public class UserAccount {
 
     @Id
@@ -20,24 +23,26 @@ public class UserAccount {
     @Column(unique = true)
     private String email;
 
-    @Column(name = "first_name", nullable = false, length = 100)
+    @Column(name = "first_name", nullable = false)
     private String firstName;
 
-    @Column(name = "last_name", nullable = false, length = 100)
+    @Column(name = "last_name", nullable = false)
     private String lastName;
 
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
-    @Column(length = 255)
-    private String roles;
+    @Column(nullable = false)
+    private String roles; // ADMIN / USER / SUPER_ADMIN
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "user_type", nullable = false, length = 20)
+    @Column(name = "user_type", nullable = false)
     private UserType userType;
 
-    @Column(name = "client_id")
-    private Long clientId;
+    // Proper relation
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_id")
+    private Client client;
 
     @Column(name = "created_by", nullable = false)
     private Long createdBy;
@@ -51,21 +56,21 @@ public class UserAccount {
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at", nullable = false)
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // 🔹 Auto timestamp handling
     @PrePersist
-    protected void onCreate() {
+    void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
     }
 
     @PreUpdate
-    protected void onUpdate() {
+    void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
 }
+

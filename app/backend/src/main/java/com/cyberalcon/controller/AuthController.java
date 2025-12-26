@@ -1,6 +1,6 @@
 package com.cyberalcon.controller;
 
-import com.cyberalcon.dto.ApiResponse;
+import com.cyberalcon.common.ApiResponse;
 import com.cyberalcon.dto.LoginRequest;
 import com.cyberalcon.dto.LoginResponse;
 import com.cyberalcon.security.JwtUtil;
@@ -12,8 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import static com.cyberalcon.common.util.RequestUtils.getClientIp;
-import static com.cyberalcon.common.util.RequestUtils.getClientDevice;
+import static com.cyberalcon.audit.utils.RequestUtils.getClientIp;
+import static com.cyberalcon.audit.utils.RequestUtils.getClientDevice;
 
 /**
  * AuthController

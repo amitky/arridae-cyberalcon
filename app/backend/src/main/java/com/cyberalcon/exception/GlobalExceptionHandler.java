@@ -1,6 +1,6 @@
 package com.cyberalcon.exception;
 
-import com.cyberalcon.dto.ApiResponse;
+import com.cyberalcon.common.ApiResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -64,11 +64,11 @@ public class GlobalExceptionHandler {
     }
 
     // Handle IllegalArgumentException (bad input)
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ApiErrorResponse> handleIllegalArgument(IllegalArgumentException ex, WebRequest request) {
-        log.warn("Illegal argument: {}", ex.getMessage());
-        return buildResponse(HttpStatus.BAD_REQUEST, "INVALID_ARGUMENT", ex.getMessage(), request);
-    }
+//    @ExceptionHandler(IllegalArgumentException.class)
+//    public ResponseEntity<ApiErrorResponse> handleIllegalArgument(IllegalArgumentException ex, WebRequest request) {
+//        log.warn("Illegal argument: {}", ex.getMessage());
+//        return buildResponse(HttpStatus.BAD_REQUEST, "INVALID_ARGUMENT", ex.getMessage(), request);
+//    }
 
     // Catch any unexpected internal error
     @ExceptionHandler(Exception.class)
@@ -88,4 +88,14 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(response, status);
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiResponse<Object>> handleIllegalArgument(
+            IllegalArgumentException ex) {
+
+        return ResponseEntity.badRequest().body(
+                new ApiResponse<>(false, ex.getMessage(), null)
+        );
+    }
+
 }

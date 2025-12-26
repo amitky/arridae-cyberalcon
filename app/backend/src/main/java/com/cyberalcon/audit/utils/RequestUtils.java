@@ -1,4 +1,4 @@
-package com.cyberalcon.common.util;
+package com.cyberalcon.audit.utils;
 
 import jakarta.servlet.http.HttpServletRequest;
 
