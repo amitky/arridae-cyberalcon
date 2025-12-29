@@ -4,6 +4,7 @@ import com.cyberalcon.client.ClientRepository;
 import com.cyberalcon.client.entity.Client;
 import com.cyberalcon.entity.UserAccount;
 import com.cyberalcon.exception.BusinessException;
+import com.cyberalcon.exception.ResourceNotFoundException;
 import com.cyberalcon.repository.UserAccountRepository;
 import com.cyberalcon.service.PasswordService;
 import com.cyberalcon.usermanagement.dto.*;
@@ -135,50 +136,82 @@ public class UserManagementServiceImpl implements UserManagementService {
                 user.getCreatedAt()
         );
     }
+//    @Transactional
+//    @Override
+//    public UserListResponse updateUser(Long userId, UpdateUserRequest request, Long adminId) {
+//
+//        UserAccount user = userAccountRepository.findById(userId)
+//                .orElseThrow(() -> new BusinessException("User not found"));
+//
+//        // Email uniqueness check
+//        if (!user.getEmail().equals(request.getEmail())
+//                && userAccountRepository.existsByEmail(request.getEmail())) {
+//            throw new BusinessException("Email already exists");
+//        }
+//
+//        Client client = null;
+//        if (request.getUserType() == UserType.CLIENT) {
+//            if (request.getClientId() == null) {
+//                throw new BusinessException("Client must be selected for CLIENT user");
+//            }
+//
+//            client = clientRepository.findById(request.getClientId())
+//                    .orElseThrow(() -> new BusinessException("Invalid client selected"));
+//        }
+//
+//        if (request.getUserType() == UserType.INTERNAL) {
+//            client = null;
+//        }
+//
+//        user.setFirstName(request.getFirstName());
+//        user.setLastName(request.getLastName());
+//        user.setEmail(request.getEmail());
+//        user.setRoles(request.getRoles());
+//        user.setUserType(request.getUserType());
+//        user.setClient(client);
+//        user.setActive(request.isActive());
+//        userAccountRepository.save(user);
+//
+//        return new UserListResponse(
+//                user.getId(),
+//                user.getUsername(),
+//                user.getEmail(),
+//                user.getUserType(),
+//                client != null ? client.getClientName() : null,
+//                user.isActive(),
+//                user.getCreatedAt()
+//        );
+//    }
+
     @Transactional
-    @Override
-    public UserListResponse updateUser(Long userId, UpdateUserRequest request, Long adminId) {
+    public void softDeleteUser(Long userId, String adminUsername) {
+
+        log.info("Soft delete requested for userId={} by admin={}", userId, adminUsername);
+
+        UserAccount admin = userAccountRepository.findByUsername(adminUsername)
+                .orElseThrow(() -> new BusinessException("Admin not found"));
 
         UserAccount user = userAccountRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        // Email uniqueness check
-        if (!user.getEmail().equals(request.getEmail())
-                && userAccountRepository.existsByEmail(request.getEmail())) {
-            throw new BusinessException("Email already exists");
+        if (user.getId().equals(admin.getId())) {
+            throw new BusinessException("You cannot delete your own account");
         }
 
-        Client client = null;
-        if (request.getUserType() == UserType.CLIENT) {
-            if (request.getClientId() == null) {
-                throw new BusinessException("Client must be selected for CLIENT user");
-            }
-
-            client = clientRepository.findById(request.getClientId())
-                    .orElseThrow(() -> new BusinessException("Invalid client selected"));
+        if (!user.isActive()) {
+            throw new BusinessException("User is already inactive");
         }
 
-        if (request.getUserType() == UserType.INTERNAL) {
-            client = null;
-        }
-
-        user.setFirstName(request.getFirstName());
-        user.setLastName(request.getLastName());
-        user.setEmail(request.getEmail());
-        user.setRoles(request.getRoles());
-        user.setUserType(request.getUserType());
-        user.setClient(client);
-        user.setActive(request.isActive());
+        user.setActive(false);
+        user.setLocked(true);
         userAccountRepository.save(user);
 
-        return new UserListResponse(
+        log.info(
+                "User soft deleted successfully. userId={}, username={}, deactivatedBy={}",
                 user.getId(),
                 user.getUsername(),
-                user.getEmail(),
-                user.getUserType(),
-                client != null ? client.getClientName() : null,
-                user.isActive(),
-                user.getCreatedAt()
+                adminUsername
         );
     }
+
 }
