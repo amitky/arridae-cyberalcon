@@ -136,52 +136,52 @@ public class UserManagementServiceImpl implements UserManagementService {
                 user.getCreatedAt()
         );
     }
-//    @Transactional
-//    @Override
-//    public UserListResponse updateUser(Long userId, UpdateUserRequest request, Long adminId) {
-//
-//        UserAccount user = userAccountRepository.findById(userId)
-//                .orElseThrow(() -> new BusinessException("User not found"));
-//
-//        // Email uniqueness check
-//        if (!user.getEmail().equals(request.getEmail())
-//                && userAccountRepository.existsByEmail(request.getEmail())) {
-//            throw new BusinessException("Email already exists");
-//        }
-//
-//        Client client = null;
-//        if (request.getUserType() == UserType.CLIENT) {
-//            if (request.getClientId() == null) {
-//                throw new BusinessException("Client must be selected for CLIENT user");
-//            }
-//
-//            client = clientRepository.findById(request.getClientId())
-//                    .orElseThrow(() -> new BusinessException("Invalid client selected"));
-//        }
-//
-//        if (request.getUserType() == UserType.INTERNAL) {
-//            client = null;
-//        }
-//
-//        user.setFirstName(request.getFirstName());
-//        user.setLastName(request.getLastName());
-//        user.setEmail(request.getEmail());
-//        user.setRoles(request.getRoles());
-//        user.setUserType(request.getUserType());
-//        user.setClient(client);
-//        user.setActive(request.isActive());
-//        userAccountRepository.save(user);
-//
-//        return new UserListResponse(
-//                user.getId(),
-//                user.getUsername(),
-//                user.getEmail(),
-//                user.getUserType(),
-//                client != null ? client.getClientName() : null,
-//                user.isActive(),
-//                user.getCreatedAt()
-//        );
-//    }
+    @Transactional
+    @Override
+    public UserListResponse updateUser(Long userId, UpdateUserRequest request, Long adminId) {
+
+        UserAccount user = userAccountRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException("User not found"));
+
+        // Email uniqueness check
+        if (!user.getEmail().equals(request.getEmail())
+                && userAccountRepository.existsByEmail(request.getEmail())) {
+            throw new BusinessException("Email already exists");
+        }
+
+        Client client = null;
+        if (request.getUserType() == UserType.CLIENT) {
+            if (request.getClientId() == null) {
+                throw new BusinessException("Client must be selected for CLIENT user");
+            }
+
+            client = clientRepository.findById(request.getClientId())
+                    .orElseThrow(() -> new BusinessException("Invalid client selected"));
+        }
+
+        if (request.getUserType() == UserType.INTERNAL) {
+            client = null;
+        }
+
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setEmail(request.getEmail());
+        user.setRoles(request.getRoles());
+        user.setUserType(request.getUserType());
+        user.setClient(client);
+        user.setActive(request.isActive());
+        userAccountRepository.save(user);
+
+        return new UserListResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getUserType(),
+                client != null ? client.getClientName() : null,
+                user.isActive(),
+                user.getCreatedAt()
+        );
+    }
 
     @Transactional
     public void softDeleteUser(Long userId, String adminUsername) {
