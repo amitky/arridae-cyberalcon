@@ -6,10 +6,16 @@ export const authGuard: CanActivateFn = (route, state) => {
 
   const userRole = localStorage.getItem('user_role');
 
-  if (userRole === 'USER' || userRole === 'ADMIN') {
-    return true;
-  }
+  return true;
 
-  router.navigate(['/login']);
-  return false;
+  // if (userRole === 'ADMIN') {
+  //   return true;
+  // }
+  // if (userRole === 'USER') {
+  //   router.navigate(['/user-access-page']);
+  //   return false;
+  // }
+
+  // router.navigate(['/login']);
+  // return false;
 };

@@ -1,1 +1,239 @@
-<p>user-management works!</p>
+<div class="card">
+    <p-toast />
+    <p-toolbar class="mb-6">
+        <ng-template #start>
+            <p-button severity="danger" label="Delete" icon="pi pi-trash" class="mx-2" outlined
+                (onClick)="deleteSelectedUsers()" [disabled]="!selectedUsers || !selectedUsers.length" />
+            <p-button label="Export" icon="pi pi-upload" severity="secondary" (onClick)="exportCSV()" />
+        </ng-template>
+
+        <ng-template #end>
+            <p-button label="New User" icon="pi pi-plus" class="mx-2" (onClick)="openNew()" />
+        </ng-template>
+
+    </p-toolbar>
+
+    <p-table #dt [value]="users" [rows]="10" [paginator]="true" [rowHover]="true" dataKey="id"
+        [(selection)]="selectedUsers" [globalFilterFields]="['username','email','firstName','lastName','userType']"
+        [tableStyle]="{ 'min-width': '75rem' }"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [showCurrentPageReport]="true">
+
+        <ng-template #caption>
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <h5 style="margin: 0;">Manage Users</h5>
+                <div>
+                    <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')"
+                        placeholder="Search..." style="padding: 1.2rem; height: 1rem;" />
+                    <i class="pi pi-search" style="position: relative; left: -1.5rem;"></i>
+                </div>
+            </div>
+        </ng-template>
+
+        <ng-template #header>
+            <tr>
+                <th style="width: 3rem">
+                    <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                </th>
+
+                <th>
+                    Username
+                </th>
+
+                <th>
+                    Email
+                </th>
+
+                <th>
+                    First Name
+                </th>
+
+                <th>
+                    Last Name
+                </th>
+
+                <th>
+                    CreatedOn
+                </th>
+
+                <th pSortableColumn="userType">
+                    User Type <p-sortIcon field="userType" />
+                </th>
+
+                <th pSortableColumn="isActive">
+                    Status <p-sortIcon field="isActive" />
+                </th>
+
+                <th style="text-align:center; min-width:10rem">Actions</th>
+            </tr>
+        </ng-template>
+
+        <ng-template #body let-user>
+            <tr>
+                <td>
+                    <p-tableCheckbox [value]="user"></p-tableCheckbox>
+                </td>
+
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.firstName }}</td>
+                <td>{{ user.lastName }}</td>
+                <td>{{ user.createdAt }}</td>
+                <td>{{ user.userType }}</td>
+
+                <td>
+                    <p-tag [value]="user.isActive ? 'Active' : 'Inactive'"
+                        [severity]="user.isActive ? 'success' : 'danger'">
+                    </p-tag>
+                </td>
+
+                <td class="text-center">
+                    <p-button icon="pi pi-pencil" class="mx-1" [rounded]="true" [outlined]="true"
+                        (click)="editUser(user)">
+                    </p-button>
+
+                    <p-button icon="pi pi-trash" severity="danger" class="mx-1" [rounded]="true" [outlined]="true"
+                        (click)="deleteUser(user)">
+                    </p-button>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+
+
+    <p-dialog [(visible)]="userDialog" [style]="{ width: '50%' }" header="User Details" [modal]="true">
+        <form [formGroup]="userForm" class="form-section card p-3 card-border" style="background-color:#f4f3f3;">
+
+            <h5 class="mb-3 text-center">
+                Add User
+            </h5>
+
+            <!-- User Type -->
+            <div class="mb-3">
+                <label class="form-label">
+                    User Type <span class="text-danger">*</span>
+                </label>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="internal" value="INTERNAL"
+                            formControlName="userType" />
+                        <label class="form-check-label" for="internal">
+                            Internal
+                        </label>
+                    </div>
+
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="client" value="CLIENT"
+                            formControlName="userType" />
+                        <label class="form-check-label" for="client">
+                            Client
+                        </label>
+                    </div>
+                </div>
+
+                @if (userForm.get('userType')?.touched && userForm.get('userType')?.hasError('required')) {
+                <div class="text-danger mt-1">
+                    User type is required
+                </div>
+                }
+            </div>
+
+
+
+
+            @if (isClientUser) {
+            <div class="mb-3">
+                <label for="sel2" class="form-label">Select Client: <span style="color: red;">*</span></label>
+                <select class="form-select" id="sel2" formControlName="clientName">
+
+                    <option value="" disabled selected>Choose a category</option>
+                    <option>
+                        FINANCE
+                    </option>
+                    <option value="OTHERS">OTHERS</option>
+                </select>
+            </div>
+
+            }
+            <!-- Username -->
+            <div class="mb-3">
+                <label class="form-label">Username: <span style="color: red;">*</span></label>
+                <input type="text" class="form-control" formControlName="username" />
+
+                @if (userForm.controls['username'].touched &&
+                userForm.controls['username'].errors?.['required']) {
+                <div class="text-danger">username is required</div>
+                }
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label class="form-label">Email: <span style="color: red;">*</span></label>
+                <input type="email" class="form-control" pattern="^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$"
+                    formControlName="email" />
+
+                @if (userForm.controls['email'].touched &&
+                userForm.controls['email'].errors?.['required']) {
+                <div class="text-danger">email is required</div>
+                }
+
+                @if (userForm.controls['email'].touched &&userForm.controls['email'].errors?.['pattern']) {
+                <div class="text-danger">invalid email!!!</div>
+                }
+            </div>
+
+            <!-- First Name -->
+            <div class="mb-3">
+                <label class="form-label">First Name: <span style="color: red;">*</span></label>
+                <input type="text" class="form-control" formControlName="firstName" />
+
+                @if (userForm.controls['firstName'].touched &&
+                userForm.controls['firstName'].errors?.['required']) {
+                <div class="text-danger">first name is required</div>
+                }
+
+            </div>
+
+            <!-- Last Name -->
+            <div class="mb-3">
+                <label class="form-label">Last Name:</label>
+                <input type="text" class="form-control" formControlName="lastName" />
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+                <label class="form-label">Enter Password: <span style="color: red;">*</span></label>
+                <input type="text" class="form-control" formControlName="passwordHash" />
+
+                @if (userForm.controls['passwordHash'].touched &&
+                userForm.controls['passwordHash'].errors?.['required']) {
+                <div class="text-danger">password is required</div>
+                }
+            </div>
+
+            <!-- Re-enter Password -->
+            <div class="mb-3">
+                <label class="form-label">Re-enter Password: <span style="color: red;">*</span></label>
+                <input type="text" class="form-control" formControlName="againPasswordHash" />
+
+                @if (userForm.controls['againPasswordHash'].touched &&
+                userForm.controls['againPasswordHash'].errors?.['required']) {
+                <div class="text-danger">password is required</div>
+                }
+            </div>
+
+
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-center gap-3">
+                <button type="button" class="btn btn-secondary" (click)="onClear()">Clear</button>
+                <button type="submit" class="btn btn-primary" [disabled]="userForm.invalid">Save
+                </button>
+            </div>
+
+        </form>
+
+    </p-dialog>
+
+    <p-confirmDialog [style]="{ width: '450px' }" />
+</div>
