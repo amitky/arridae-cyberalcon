@@ -31,14 +31,14 @@ public class UserManagementServiceImpl implements UserManagementService {
     private final PasswordService passwordService;
 
     @Override
-    public PagedResponse<UserListResponse> getAllUsersForManagement(int page, int size) {
+    public PagedResponse<UserListResponse> getAllUsersForManagement(int page, int size, String search) {
 
-        log.info("Fetching user list for User Management module");
+        log.info("Fetching users | page={}, size={}, emailFilter={}", page, size, search);
 
         PageRequest pageable = PageRequest.of(page, size);
 
 
-        Page<UserListResponse> usersPage  = userAccountRepository.findAllUsersForManagement(pageable);
+        Page<UserListResponse> usersPage  = userAccountRepository.findAllUsersForManagement(search,pageable);
 
         if (page >= usersPage.getTotalPages() && usersPage.getTotalPages() > 0) {
             throw new IllegalArgumentException(

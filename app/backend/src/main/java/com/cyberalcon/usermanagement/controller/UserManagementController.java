@@ -31,11 +31,12 @@ public class UserManagementController {
     @GetMapping
     public ResponseEntity<ApiResponse<PagedResponse<UserListResponse>>> getUsers(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(required = false) String search
     ) {
 
         PagedResponse<UserListResponse> response =
-                userManagementService.getAllUsersForManagement(page, size);
+                userManagementService.getAllUsersForManagement(page, size, search);
 
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Users fetched successfully", response)
