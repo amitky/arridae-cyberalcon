@@ -1,0 +1,184 @@
+package com.cyberalcon.usermanagement.service.impl;
+
+import com.cyberalcon.client.ClientRepository;
+import com.cyberalcon.client.entity.Client;
+import com.cyberalcon.entity.UserAccount;
+import com.cyberalcon.exception.BusinessException;
+import com.cyberalcon.repository.UserAccountRepository;
+import com.cyberalcon.service.PasswordService;
+import com.cyberalcon.usermanagement.dto.*;
+import com.cyberalcon.usermanagement.service.UserManagementService;
+import com.cyberalcon.usermanagement.util.PasswordGeneratorUtil;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class UserManagementServiceImpl implements UserManagementService {
+
+    private final UserAccountRepository userAccountRepository;
+
+    private final ClientRepository clientRepository;
+
+    private final PasswordService passwordService;
+
+    @Override
+    public PagedResponse<UserListResponse> getAllUsersForManagement(int page, int size) {
+
+        log.info("Fetching user list for User Management module");
+
+        PageRequest pageable = PageRequest.of(page, size);
+
+
+        Page<UserListResponse> usersPage  = userAccountRepository.findAllUsersForManagement(pageable);
+
+        if (page >= usersPage.getTotalPages() && usersPage.getTotalPages() > 0) {
+            throw new IllegalArgumentException(
+                    "Page number " + page + " exceeds total pages " + usersPage.getTotalPages()
+            );
+        }
+
+        log.debug("Total users fetched: {}", usersPage.getSize());
+
+        return new PagedResponse<>(
+                usersPage.getContent(),
+                usersPage.getNumber(),
+                usersPage.getSize(),
+                usersPage.getTotalElements(),
+                usersPage.getTotalPages(),
+                usersPage.isLast()
+        );
+
+    }
+
+    @Transactional
+    public UserListResponse createUser(CreateUserRequest request, Long adminId) {
+
+        log.info("Create User request initiated by adminId={}", adminId);
+        log.debug("Create User request payload: {}", request);
+
+        // Unique checks
+        if (userAccountRepository.existsByUsername(request.getUsername())) {
+            log.warn("Username already exists: {}", request.getUsername());
+            throw new BusinessException("Username already exists");
+        }
+
+        if (userAccountRepository.existsByEmail(request.getEmail())) {
+            log.warn("Email already exists: {}", request.getEmail());
+            throw new BusinessException("Email already exists");
+        }
+
+        // Validate userType ↔ client mapping
+        Client client = null;
+
+        if (request.getUserType() == UserType.CLIENT) {
+            log.info("UserType is CLIENT, validating client mapping");
+
+            if (request.getClientId() == null) {
+                log.warn("Client ID missing for CLIENT user");
+                throw new BusinessException("Client must be selected for CLIENT user");
+            }
+
+            client = clientRepository.findById(request.getClientId())
+                    .orElseThrow(() -> {
+                        log.warn("Invalid clientId provided: {}", request.getClientId());
+                        return new BusinessException("Invalid client selected");
+                    });
+            log.info("Client validated successfully: {}", client.getClientName());
+        }
+
+        if (request.getUserType() == UserType.INTERNAL && request.getClientId() != null) {
+            log.warn("Internal user attempted with clientId={}", request.getClientId());
+            throw new BusinessException("Internal users must not be linked to a client");
+        }
+
+        // Generate temporary password
+        log.info("Generating temporary password for user={}", request.getUsername());
+        String tempPassword = PasswordGeneratorUtil.generate();
+        String hashedPassword = passwordService.hashPassword(tempPassword);
+
+        // Create entity
+        UserAccount user = new UserAccount();
+        user.setUsername(request.getUsername());
+        user.setEmail(request.getEmail());
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setRoles(request.getRoles());
+        user.setUserType(request.getUserType());
+        user.setClient(client);
+        user.setCreatedBy(adminId);
+        user.setActive(request.isActive());
+        user.setLocked(false);
+        user.setPasswordHash(hashedPassword);
+        user.setLastLoginAt(null);
+
+        userAccountRepository.save(user);
+        log.info("User created successfully with userId={}", user.getId());
+
+        // TODO later: email temp password
+        log.info("Generating temporary password for user={}", request.getUsername());
+
+        return new UserListResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getUserType(),
+                client != null ? client.getClientName() : null,
+                user.isActive(),
+                user.getCreatedAt()
+        );
+    }
+    @Transactional
+    @Override
+    public UserListResponse updateUser(Long userId, UpdateUserRequest request, Long adminId) {
+
+        UserAccount user = userAccountRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException("User not found"));
+
+        // Email uniqueness check
+        if (!user.getEmail().equals(request.getEmail())
+                && userAccountRepository.existsByEmail(request.getEmail())) {
+            throw new BusinessException("Email already exists");
+        }
+
+        Client client = null;
+        if (request.getUserType() == UserType.CLIENT) {
+            if (request.getClientId() == null) {
+                throw new BusinessException("Client must be selected for CLIENT user");
+            }
+
+            client = clientRepository.findById(request.getClientId())
+                    .orElseThrow(() -> new BusinessException("Invalid client selected"));
+        }
+
+        if (request.getUserType() == UserType.INTERNAL) {
+            client = null;
+        }
+
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setEmail(request.getEmail());
+        user.setRoles(request.getRoles());
+        user.setUserType(request.getUserType());
+        user.setClient(client);
+        user.setActive(request.isActive());
+        userAccountRepository.save(user);
+
+        return new UserListResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getUserType(),
+                client != null ? client.getClientName() : null,
+                user.isActive(),
+                user.getCreatedAt()
+        );
+    }
+}

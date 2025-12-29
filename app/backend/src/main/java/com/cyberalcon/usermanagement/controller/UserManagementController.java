@@ -1,0 +1,87 @@
+package com.cyberalcon.usermanagement.controller;
+
+import com.cyberalcon.common.ApiResponse;
+import com.cyberalcon.entity.UserAccount;
+import com.cyberalcon.exception.BusinessException;
+import com.cyberalcon.repository.UserAccountRepository;
+import com.cyberalcon.usermanagement.dto.CreateUserRequest;
+import com.cyberalcon.usermanagement.dto.PagedResponse;
+import com.cyberalcon.usermanagement.dto.UpdateUserRequest;
+import com.cyberalcon.usermanagement.dto.UserListResponse;
+import com.cyberalcon.usermanagement.service.UserManagementService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/users")
+@RequiredArgsConstructor
+@Slf4j
+public class UserManagementController {
+
+    private final UserManagementService userManagementService;
+
+    private final UserAccountRepository userAccountRepository;
+
+    // Get All Users API
+    @GetMapping
+    public ResponseEntity<ApiResponse<PagedResponse<UserListResponse>>> getUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size
+    ) {
+
+        PagedResponse<UserListResponse> response =
+                userManagementService.getAllUsersForManagement(page, size);
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Users fetched successfully", response)
+        );
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<UserListResponse>> createUser(
+            @Valid @RequestBody CreateUserRequest request,
+            Authentication authentication) {
+
+        // Extract admin username from JWT
+        String adminUsername = authentication.getName();
+
+        UserAccount admin =
+                userAccountRepository.findByUsername(adminUsername)
+                        .orElseThrow(() -> new BusinessException("Invalid admin"));
+
+        UserListResponse response =
+                userManagementService.createUser(request, admin.getId());
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "User created successfully", response)
+        );
+    }
+    @PutMapping("/{userId}")
+    public ResponseEntity<ApiResponse<UserListResponse>> updateUser(
+            @PathVariable Long userId,
+            @Valid @RequestBody UpdateUserRequest request,
+            Authentication authentication) {
+
+        if (authentication == null) {
+            throw new BusinessException("Unauthorized: missing token");
+        }
+
+        String adminUsername = authentication.getName();
+
+        UserAccount admin = userAccountRepository.findByUsername(adminUsername)
+                .orElseThrow(() -> new BusinessException("Invalid admin"));
+
+        UserListResponse response =
+                userManagementService.updateUser(userId, request, admin.getId());
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "User updated successfully", response)
+        );
+    }
+
+
+}
