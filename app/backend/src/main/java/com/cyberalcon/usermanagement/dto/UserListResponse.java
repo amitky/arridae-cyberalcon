@@ -13,6 +13,7 @@ public class UserListResponse {
     private Long id;
     private String username;
     private String email;
+    private String firstName;
     private UserType userType;
     private String clientName;
     private boolean active;

@@ -25,6 +25,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
             u.id,
             u.username,
             u.email,
+            u.firstName,
             u.userType,
             c.clientName,
             u.active,

@@ -1,0 +1,31 @@
+package com.cyberalcon.client.repository;
+
+import com.cyberalcon.client.dto.ClientResponse;
+import com.cyberalcon.client.entity.Client;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface ClientRepository extends JpaRepository<Client, Long> {
+
+    @Query("""
+        SELECT new com.cyberalcon.client.dto.ClientResponse(
+            c.id,
+            c.clientName,
+            c.clientType,
+            c.active,
+            c.createdAt
+        )
+        FROM Client c
+        WHERE (:name IS NULL OR LOWER(c.clientName) LIKE LOWER(CONCAT('%', :name, '%')))
+          AND (:type IS NULL OR c.clientType = :type)
+        ORDER BY c.createdAt DESC
+    """)
+    Page<ClientResponse> searchClients(
+            @Param("name") String name,
+            @Param("type") String type,
+            Pageable pageable
+    );
+}
