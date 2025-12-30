@@ -2,11 +2,13 @@ package com.cyberalcon.service;
 
 import com.cyberalcon.audit.dto.LoginStatus;
 import com.cyberalcon.audit.service.LoginAuditService;
+import com.cyberalcon.dto.ChangePasswordRequest;
 import com.cyberalcon.dto.LoginRequest;
 import com.cyberalcon.dto.LoginResponse;
 import com.cyberalcon.entity.UserAccount;
 import com.cyberalcon.exception.LoginFailedException;
 import com.cyberalcon.repository.UserAccountRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -81,6 +83,20 @@ public class AuthService {
 
         log.info("Login successful ");
 
+        if (user.isFirstLogin()) {
+
+            log.info("First-time login detected for user [{}]. Forcing password change.",
+                    user.getUsername());
+
+            return new LoginResponse(
+                    user.getUsername(),
+                    user.getEmail(),
+                    user.getRoles(),
+                    null,          // ❌ NO TOKEN
+                    true           // ✅ FORCE PASSWORD CHANGE
+            );
+        }
+
         // SUCCESS AUDIT
         try {
             loginAuditService.recordLoginAttempt(
@@ -101,8 +117,33 @@ public class AuthService {
                 user.getUsername(),
                 user.getEmail(),
                 user.getRoles(),
-                null // token will be added in controller
+                null,  // token will be added in controller
+                false
         );
 
     }
+
+    @Transactional
+    public void changePassword(String username, ChangePasswordRequest request) {
+
+        UserAccount user = userRepo.findByUsername(username)
+                .orElseThrow(() -> new LoginFailedException("User not found"));
+
+        // Verify old password
+        if (!passwordEncoder.matches(request.getOldPassword(), user.getPasswordHash())) {
+            throw new LoginFailedException("Old password is incorrect");
+        }
+
+        // Hash new password
+        String newHashedPassword = passwordEncoder.encode(request.getNewPassword());
+
+        user.setPasswordHash(newHashedPassword);
+        user.setFirstLogin(false);   // 🔥 MOST IMPORTANT
+        user.setUpdatedAt(LocalDateTime.now());
+
+        userRepo.save(user);
+
+        log.info("Password changed successfully for user={}", username);
+    }
+
 }

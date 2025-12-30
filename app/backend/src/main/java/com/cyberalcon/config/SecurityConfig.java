@@ -42,6 +42,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/auth/login",
+                                "/api/auth/change-password",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()

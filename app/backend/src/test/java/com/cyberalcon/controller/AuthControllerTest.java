@@ -48,8 +48,10 @@ class AuthControllerTest {
                 "kanha02",
                 "kanha@cyberalcon.com",
                 "ADMIN",
-                null
+                "dummy-jwt-token",
+                false
         );
+
 
         when(authService.validateCredentials(any(LoginRequest.class), anyString(), anyString()))
                 .thenReturn(serviceResponse);

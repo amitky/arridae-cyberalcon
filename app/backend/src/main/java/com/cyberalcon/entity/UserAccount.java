@@ -72,5 +72,8 @@ public class UserAccount {
     void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
+
+    @Column(name = "is_first_login", nullable = false)
+    private boolean firstLogin;
 }
 
