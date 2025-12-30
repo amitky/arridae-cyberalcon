@@ -54,6 +54,7 @@ export class UserManagement implements OnInit {
   rows: number = 7;
   totalRecords: number = 0;
   isPasswordMismatch: boolean = false;
+  searchValue: string = '';
 
 
   userDialog: boolean = false;
@@ -79,15 +80,15 @@ export class UserManagement implements OnInit {
   newUserForm: FormGroup = new FormGroup({
 
     username: new FormControl("", [Validators.required]),
-    email: new FormControl("", [Validators.required, Validators.email]),
+    email: new FormControl("", [Validators.required, Validators.pattern("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")]),
     firstName: new FormControl("", [Validators.required]),
     lastName: new FormControl(""),
     passwordHash: new FormControl("", [Validators.required]),
     againPasswordHash: new FormControl("", [Validators.required]),
     roles: new FormControl("USER"),
     userType: new FormControl('INTERNAL', Validators.required),
-    clientId: new FormControl(""),
-    clientName: new FormControl(""),
+    clientId: new FormControl(null),
+    clientName: new FormControl(null),
     active: new FormControl(true),
   });
 
@@ -117,9 +118,9 @@ export class UserManagement implements OnInit {
 
   }
 
-
-  emailSearch(arg: string) {
-    console.log('Searching for email:', arg);
+  onSearch(value: string) {
+    this.searchValue = value;
+    this.loadUsersLazy({ first: 0, rows: this.rows });
   }
 
 
@@ -134,20 +135,20 @@ export class UserManagement implements OnInit {
 
 
 
-  /** convert expenseDate to Date objects for filteration purpose */
   loadUsersLazy(event: any) {
     const page = event.first / event.rows;
     const size = event.rows;
 
-    this.managementService.getAllUsers(page, size).subscribe((res: any) => {
-      const data = res?.data;
-
-      this.userResponses = data?.content || [];
-      this.totalRecords = data?.totalElements || 0;
-
-      this.cd.markForCheck();
-    });
+    this.managementService
+      .getAllUsers(page, size, this.searchValue)
+      .subscribe((res: any) => {
+        const data = res?.data;
+        this.userResponses = data?.content || [];
+        this.totalRecords = data?.totalElements || 0;
+        this.cd.markForCheck();
+      });
   }
+
 
 
 
@@ -158,41 +159,7 @@ export class UserManagement implements OnInit {
     this.userDialog = true;
   }
 
-  // editUser(user: User) {
-  //   this.user = { ...user };
-  //   this.userDialog = true;
-  // }
 
-  // deleteSelectedUsers() {
-  //   this.confirmationService.confirm({
-  //     message: 'Are you sure you want to delete the selected users?',
-  //     header: 'Confirm',
-  //     icon: 'pi pi-exclamation-triangle',
-  //     rejectButtonProps: {
-  //       label: 'No',`
-  //       severity: 'secondary',
-  //       variant: 'text'
-  //     },
-  //     acceptButtonProps: {
-  //       severity: 'danger',
-  //       label: 'Yes'
-  //     },
-  //     accept: () => {
-  //       if (!this.users || !this.selectedUsers) return;
-
-  //       this.users = this.users.filter(
-  //         (val) => !this.selectedUsers!.includes(val)
-  //       );
-  //       this.selectedUsers = null;
-  //       this.messageService.add({
-  //         severity: 'success',
-  //         summary: 'Successful',
-  //         detail: 'Users Deleted',
-  //         life: 3000
-  //       });
-  //     }
-  //   });
-  // }
 
   hideDialog() {
     this.userDialog = false;
@@ -251,29 +218,57 @@ export class UserManagement implements OnInit {
     }
   }
 
-  saveUser() {
+  createUser() {
     this.submitted = true;
-    if (this.newUserForm.get('passwordHash')?.value !== this.newUserForm.get('againPasswordHash')?.value) {
+    if (this.newUserForm.invalid) {
+      return;
+    }
+    const password = this.newUserForm.get('passwordHash')?.value;
+    const confirmPassword = this.newUserForm.get('againPasswordHash')?.value;
+
+    if (password !== confirmPassword) {
       this.isPasswordMismatch = true;
       return;
     }
+    const userData = {
+      ...this.newUserForm.value
+    };
+    userData.active = true;
+    userData.roles = 'USER';
+    delete userData.againPasswordHash;
 
-    // if (this.newUser.username?.trim()) {
-    //   this.userResponses.push(this.newUser);
-    this.messageService.add({
-      severity: 'success',
-      summary: 'Successful',
-      detail: 'User Created',
-      life: 3000
+    this.managementService.createUser(userData).subscribe({
+      next: (res: any) => {
+        const createdUser = res?.data ?? userData;
+        this.userResponses = [createdUser, ...this.userResponses];
+
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Successful',
+          detail: 'User Created Successfully',
+          life: 3000
+        });
+
+        this.newUserForm.reset();
+        this.submitted = false;
+        this.isPasswordMismatch = false;
+        this.userDialog = false;
+        this.newUser = {};
+      },
+
+      error: (err) => {
+        console.error(err);
+
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err?.error?.message || 'Failed to create user',
+          life: 3000
+        });
+      }
     });
-
-
-    // this.userResponses = [...this.userResponses];
-    this.newUserForm.reset();
-    this.userDialog = false;
-    // this.newUser = {};
-    // }
   }
+
 
   listenToPasswordChanges() {
     merge(
@@ -290,5 +285,58 @@ export class UserManagement implements OnInit {
     this.newUserForm.get('userType')?.setValue('INTERNAL');
 
   }
+
+  generatePassword(): void {
+    const totalLength = 12;
+    const minAlphabets = 8;
+
+    const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const lower = 'abcdefghijklmnopqrstuvwxyz';
+    const numbers = '0123456789';
+    const special = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+    const alphabets = upper + lower;
+    const nonAlphabets = numbers + special;
+    const allChars = alphabets + nonAlphabets;
+
+    let passwordChars: string[] = [];
+    for (let i = 0; i < minAlphabets; i++) {
+      passwordChars.push(
+        alphabets[Math.floor(Math.random() * alphabets.length)]
+      );
+    }
+    for (let i = passwordChars.length; i < totalLength; i++) {
+      passwordChars.push(
+        allChars[Math.floor(Math.random() * allChars.length)]
+      );
+    }
+
+    passwordChars = passwordChars.sort(() => Math.random() - 0.5);
+
+    this.newUserForm.get('passwordHash')?.setValue(passwordChars.join(''));
+  }
+
+
+  copyPassword() {
+    const password = this.newUserForm.get('passwordHash')?.value;
+
+    if (!password) {
+      return;
+    }
+
+    navigator.clipboard.writeText(password).then(() => {
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Copied',
+        detail: 'Password copied to clipboard',
+        life: 2000
+      });
+    });
+  }
+
+  disablePaste(event: Event): void {
+    event.preventDefault();
+  }
+
 
 }

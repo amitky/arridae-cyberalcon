@@ -12,8 +12,16 @@ export class ManagementService {
 
   constructor(private http: HttpClient) { }
 
-  getAllUsers(page: number, size: number): Observable<any> {
-    return this.http.get(`${this.baseUrl}/users?page=${page}&size=${size}`);
+  getAllUsers(page: number, size: number, searchEmail: string): Observable<any> {
+    return this.http.get(`${this.baseUrl}/users?page=${page}&size=${size}&search=${searchEmail}`);
+  }
+
+  // searchUsersByEmail(page: number, size: number, searchEmail: string): Observable<any> {
+  //   return this.http.get(`${this.baseUrl}/users?page=${page}&size=${size}&search=${searchEmail}`);
+  // }
+
+  createUser(userData: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/users`, userData);
   }
 
 

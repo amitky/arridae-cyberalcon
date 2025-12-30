@@ -20,7 +20,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <h5 style="margin: 0;">Manage Users</h5>
                 <div>
-                    <input pInputText type="text" (input)="emailSearch($event.target.value)" placeholder="Search..."
+                    <input pInputText type="text" (input)="onSearch($event.target.value)" placeholder="Search..."
                         style="padding: 1.2rem; height: 1rem;" />
                     <i class="pi pi-search" style="position: relative; left: -1.5rem;"></i>
                 </div>
@@ -29,9 +29,7 @@
 
         <ng-template #header>
             <tr>
-                <!-- <th style="width: 3rem">
-                    <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
-                </th> -->
+
 
                 <th>
                     Username
@@ -102,36 +100,44 @@
     <p-dialog [(visible)]="userDialog" [style]="{ width: '50%' }" header="User Details" [modal]="true">
         <form [formGroup]="newUserForm" class="form-section card p-3 card-border" style="background-color:#f4f3f3;">
 
-            <h5 class="mb-3 text-center">
-                Add User
-            </h5>
+            <!-- <h5 class="mb-3 text-center" style="font-weight: bold; font-size: x-large;">
+                ADD USER
+            </h5> -->
 
             <!-- User Type -->
             <div class="mb-3">
-                <label class="form-label">
-                    User Type <span class="text-danger">*</span>
-                </label>
+                <div class="d-flex align-items-center gap-4">
+                    <!-- Label -->
+                    <label class="form-label mb-0 fw-bold" style="font-size: large;">
+                        User Type: <span class="text-danger">*</span>
+                    </label>
 
-                <div class="d-flex align-items-center gap-3">
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" id="internal" value="INTERNAL"
-                            formControlName="userType" />
-                        <label class="form-check-label" for="internal">
-                            Internal
-                        </label>
-                    </div>
+                    <!-- Radio buttons -->
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="form-check form-check-inline mb-0">
+                            <input class="form-check-input" type="radio" id="internal" value="INTERNAL"
+                                formControlName="userType" />
+                            <label class="form-check-label fw-bold" for="internal">
+                                Internal
+                            </label>
+                        </div>
 
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" id="client" value="CLIENT"
-                            formControlName="userType" />
-                        <label class="form-check-label" for="client">
-                            Client
-                        </label>
+                        <div class="form-check form-check-inline mb-0">
+                            <input class="form-check-input " type="radio" id="client" value="CLIENT"
+                                formControlName="userType" />
+                            <label class="form-check-label fw-bold" for="client">
+                                Client
+                            </label>
+                        </div>
                     </div>
                 </div>
 
-                @if (newUserForm.get('userType')?.touched && newUserForm.get('userType')?.hasError('required')) {
-                <div class="text-danger mt-1">
+                <!-- Validation message -->
+                @if (
+                newUserForm.get('userType')?.touched &&
+                newUserForm.get('userType')?.hasError('required')
+                ) {
+                <div class="text-danger mt-1 ms-5">
                     User type is required
                 </div>
                 }
@@ -140,9 +146,10 @@
 
 
 
+
             @if (isClientUser) {
             <div class="mb-3">
-                <label for="sel2" class="form-label">Select Client: <span style="color: red;">*</span></label>
+                <label for="sel2" class="form-label fw-bold">Select Client: <span style="color: red;">*</span></label>
                 <select class="form-select" id="sel2" formControlName="clientName">
 
                     <option value="" disabled selected>Choose a category</option>
@@ -156,7 +163,7 @@
             }
             <!-- Username -->
             <div class="mb-3">
-                <label class="form-label">Username: <span style="color: red;">*</span></label>
+                <label class="form-label fw-bold">Username: <span style="color: red;">*</span></label>
                 <input type="text" class="form-control" formControlName="username" />
 
                 @if (newUserForm.controls['username'].touched &&
@@ -167,23 +174,24 @@
 
             <!-- Email -->
             <div class="mb-3">
-                <label class="form-label">Email: <span style="color: red;">*</span></label>
-                <input type="email" class="form-control" pattern="^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$"
-                    formControlName="email" />
+                <label class="form-label fw-bold">Email: <span style="color: red;">*</span></label>
+                <input type="email" class="form-control" formControlName="email" />
+
 
                 @if (newUserForm.controls['email'].touched &&
                 newUserForm.controls['email'].errors?.['required']) {
-                <div class="text-danger">email is required</div>
+                <div class="text-danger">Email is required</div>
                 }
 
-                @if (newUserForm.controls['email'].touched &&newUserForm.controls['email'].errors?.['pattern']) {
-                <div class="text-danger">invalid email!!!</div>
+                @if (newUserForm.controls['email'].touched &&
+                newUserForm.controls['email'].errors?.['pattern']) {
+                <div class="text-danger">Invalid email</div>
                 }
             </div>
 
             <!-- First Name -->
             <div class="mb-3">
-                <label class="form-label">First Name: <span style="color: red;">*</span></label>
+                <label class="form-label fw-bold">First Name: <span style="color: red;">*</span></label>
                 <input type="text" class="form-control" formControlName="firstName" />
 
                 @if (newUserForm.controls['firstName'].touched &&
@@ -195,25 +203,44 @@
 
             <!-- Last Name -->
             <div class="mb-3">
-                <label class="form-label">Last Name:</label>
+                <label class="form-label fw-bold">Last Name:</label>
                 <input type="text" class="form-control" formControlName="lastName" />
             </div>
 
             <!-- Password -->
             <div class="mb-3">
-                <label class="form-label">Enter Password: <span style="color: red;">*</span></label>
-                <input type="text" class="form-control" formControlName="passwordHash" />
+                <label class="form-label fw-bold">
+                    Enter Password: <span style="color: red;">*</span>
+                </label>
 
-                @if (newUserForm.controls['passwordHash'].touched &&
-                newUserForm.controls['passwordHash'].errors?.['required']) {
-                <div class="text-danger">password is required</div>
+                <div class="input-group">
+                    <input type="text" class="form-control" formControlName="passwordHash" readonly />
+
+                    <button type="button" class="btn btn-outline-secondary" (click)="copyPassword()"
+                        title="Copy Password">
+                        <i class="pi pi-copy"></i>
+                    </button>
+                </div>
+
+                <div class="mt-1"></div>
+                <p-button label="generate password" variant="outlined" severity="help" size="small"
+                    (click)="generatePassword()"></p-button>
+
+
+                @if (
+                newUserForm.controls['passwordHash'].touched &&
+                newUserForm.controls['passwordHash'].errors?.['required']
+                ) {
+                <div class="text-danger">Password is required</div>
                 }
             </div>
 
+
             <!-- Re-enter Password -->
             <div class="mb-3">
-                <label class="form-label">Re-enter Password: <span style="color: red;">*</span></label>
-                <input type="text" class="form-control" formControlName="againPasswordHash" />
+                <label class="form-label fw-bold">Re-enter Password: <span style="color: red;">*</span></label>
+                <input type="text" class="form-control" formControlName="againPasswordHash"
+                    (paste)="disablePaste($event)" (copy)="disablePaste($event)" (cut)="disablePaste($event)" />
 
                 @if (newUserForm.controls['againPasswordHash'].touched &&
                 newUserForm.controls['againPasswordHash'].errors?.['required']) {
@@ -226,14 +253,18 @@
                 }
             </div>
 
+            <div class="d-flex justify-content-end gap-3 mt-3">
+                <button type="button" class="btn btn-secondary px-4" (click)="onClear()">
+                    Clear
+                </button>
 
-
-            <!-- Buttons -->
-            <div class="d-flex justify-content-center gap-3">
-                <button type="button" class="btn btn-secondary" (click)="onClear()">Clear</button>
-                <button type="submit" class="btn btn-primary" [disabled]="newUserForm.invalid" (click)="saveUser()">Save
+                <button type="submit" class="btn btn-primary px-5" [disabled]="newUserForm.invalid"
+                    (click)="createUser()">
+                    Create new
+                    <i class="pi pi-plus"></i>
                 </button>
             </div>
+
 
         </form>
 
