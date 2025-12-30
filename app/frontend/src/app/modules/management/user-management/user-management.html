@@ -1,9 +1,7 @@
-<div class="card">
+<div class="card" style="padding: 5px;">
     <p-toast />
     <p-toolbar class="mb-6">
         <ng-template #start>
-            <p-button severity="danger" label="Delete" icon="pi pi-trash" class="mx-2" outlined
-                (onClick)="deleteSelectedUsers()" [disabled]="!selectedUsers || !selectedUsers.length" />
             <p-button label="Export" icon="pi pi-upload" severity="secondary" (onClick)="exportCSV()" />
         </ng-template>
 
@@ -13,17 +11,17 @@
 
     </p-toolbar>
 
-    <p-table #dt [value]="users" [rows]="10" [paginator]="true" [rowHover]="true" dataKey="id"
-        [(selection)]="selectedUsers" [globalFilterFields]="['username','email','firstName','lastName','userType']"
-        [tableStyle]="{ 'min-width': '75rem' }"
-        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [showCurrentPageReport]="true">
+    <p-table [value]="userResponses" [lazy]="true" (onLazyLoad)="loadUsersLazy($event)" [paginator]="true" [rows]="rows"
+        [totalRecords]="totalRecords" [rowHover]="true" dataKey="id"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [showCurrentPageReport]="true"
+        [rowsPerPageOptions]="[7, 12, 18]">
 
         <ng-template #caption>
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <h5 style="margin: 0;">Manage Users</h5>
                 <div>
-                    <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')"
-                        placeholder="Search..." style="padding: 1.2rem; height: 1rem;" />
+                    <input pInputText type="text" (input)="emailSearch($event.target.value)" placeholder="Search..."
+                        style="padding: 1.2rem; height: 1rem;" />
                     <i class="pi pi-search" style="position: relative; left: -1.5rem;"></i>
                 </div>
             </div>
@@ -31,9 +29,9 @@
 
         <ng-template #header>
             <tr>
-                <th style="width: 3rem">
+                <!-- <th style="width: 3rem">
                     <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
-                </th>
+                </th> -->
 
                 <th>
                     Username
@@ -44,55 +42,56 @@
                 </th>
 
                 <th>
-                    First Name
+                    User Type
                 </th>
 
                 <th>
-                    Last Name
+                    Client Name
                 </th>
 
                 <th>
                     CreatedOn
                 </th>
 
-                <th pSortableColumn="userType">
+                <!-- <th pSortableColumn="userType">
                     User Type <p-sortIcon field="userType" />
-                </th>
+                </th> -->
 
-                <th pSortableColumn="isActive">
-                    Status <p-sortIcon field="isActive" />
+                <!-- <th pSortableColumn="active">
+                    Status <p-sortIcon field="active" />
+                </th> -->
+                <th>
+                    Status
                 </th>
 
                 <th style="text-align:center; min-width:10rem">Actions</th>
             </tr>
         </ng-template>
 
-        <ng-template #body let-user>
+        <ng-template #body let-userResponse>
             <tr>
-                <td>
-                    <p-tableCheckbox [value]="user"></p-tableCheckbox>
-                </td>
 
-                <td>{{ user.username }}</td>
-                <td>{{ user.email }}</td>
-                <td>{{ user.firstName }}</td>
-                <td>{{ user.lastName }}</td>
-                <td>{{ user.createdAt }}</td>
-                <td>{{ user.userType }}</td>
+
+                <td>{{ userResponse.username }}</td>
+                <td>{{ userResponse.email }}</td>
+                <td>{{ userResponse.userType }}</td>
+                <td>{{ userResponse.clientName }}</td>
+                <td>{{ userResponse.createdAt }}</td>
+
 
                 <td>
-                    <p-tag [value]="user.isActive ? 'Active' : 'Inactive'"
-                        [severity]="user.isActive ? 'success' : 'danger'">
+                    <p-tag [value]="userResponse.active ? 'Active' : 'Inactive'"
+                        [severity]="userResponse.active ? 'success' : 'danger'">
                     </p-tag>
                 </td>
 
                 <td class="text-center">
                     <p-button icon="pi pi-pencil" class="mx-1" [rounded]="true" [outlined]="true"
-                        (click)="editUser(user)">
+                        (click)="editUser(userResponse)">
                     </p-button>
 
                     <p-button icon="pi pi-trash" severity="danger" class="mx-1" [rounded]="true" [outlined]="true"
-                        (click)="deleteUser(user)">
+                        (click)="deleteUser(userResponse)">
                     </p-button>
                 </td>
             </tr>
@@ -101,7 +100,7 @@
 
 
     <p-dialog [(visible)]="userDialog" [style]="{ width: '50%' }" header="User Details" [modal]="true">
-        <form [formGroup]="userForm" class="form-section card p-3 card-border" style="background-color:#f4f3f3;">
+        <form [formGroup]="newUserForm" class="form-section card p-3 card-border" style="background-color:#f4f3f3;">
 
             <h5 class="mb-3 text-center">
                 Add User
@@ -131,7 +130,7 @@
                     </div>
                 </div>
 
-                @if (userForm.get('userType')?.touched && userForm.get('userType')?.hasError('required')) {
+                @if (newUserForm.get('userType')?.touched && newUserForm.get('userType')?.hasError('required')) {
                 <div class="text-danger mt-1">
                     User type is required
                 </div>
@@ -160,8 +159,8 @@
                 <label class="form-label">Username: <span style="color: red;">*</span></label>
                 <input type="text" class="form-control" formControlName="username" />
 
-                @if (userForm.controls['username'].touched &&
-                userForm.controls['username'].errors?.['required']) {
+                @if (newUserForm.controls['username'].touched &&
+                newUserForm.controls['username'].errors?.['required']) {
                 <div class="text-danger">username is required</div>
                 }
             </div>
@@ -172,12 +171,12 @@
                 <input type="email" class="form-control" pattern="^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$"
                     formControlName="email" />
 
-                @if (userForm.controls['email'].touched &&
-                userForm.controls['email'].errors?.['required']) {
+                @if (newUserForm.controls['email'].touched &&
+                newUserForm.controls['email'].errors?.['required']) {
                 <div class="text-danger">email is required</div>
                 }
 
-                @if (userForm.controls['email'].touched &&userForm.controls['email'].errors?.['pattern']) {
+                @if (newUserForm.controls['email'].touched &&newUserForm.controls['email'].errors?.['pattern']) {
                 <div class="text-danger">invalid email!!!</div>
                 }
             </div>
@@ -187,8 +186,8 @@
                 <label class="form-label">First Name: <span style="color: red;">*</span></label>
                 <input type="text" class="form-control" formControlName="firstName" />
 
-                @if (userForm.controls['firstName'].touched &&
-                userForm.controls['firstName'].errors?.['required']) {
+                @if (newUserForm.controls['firstName'].touched &&
+                newUserForm.controls['firstName'].errors?.['required']) {
                 <div class="text-danger">first name is required</div>
                 }
 
@@ -205,8 +204,8 @@
                 <label class="form-label">Enter Password: <span style="color: red;">*</span></label>
                 <input type="text" class="form-control" formControlName="passwordHash" />
 
-                @if (userForm.controls['passwordHash'].touched &&
-                userForm.controls['passwordHash'].errors?.['required']) {
+                @if (newUserForm.controls['passwordHash'].touched &&
+                newUserForm.controls['passwordHash'].errors?.['required']) {
                 <div class="text-danger">password is required</div>
                 }
             </div>
@@ -216,9 +215,14 @@
                 <label class="form-label">Re-enter Password: <span style="color: red;">*</span></label>
                 <input type="text" class="form-control" formControlName="againPasswordHash" />
 
-                @if (userForm.controls['againPasswordHash'].touched &&
-                userForm.controls['againPasswordHash'].errors?.['required']) {
-                <div class="text-danger">password is required</div>
+                @if (newUserForm.controls['againPasswordHash'].touched &&
+                newUserForm.controls['againPasswordHash'].errors?.['required']) {
+                <div class="text-danger">Re-entering password is required</div>
+                }
+
+
+                @if (isPasswordMismatch) {
+                <div class="text-danger">Passwords do not match</div>
                 }
             </div>
 
@@ -227,7 +231,7 @@
             <!-- Buttons -->
             <div class="d-flex justify-content-center gap-3">
                 <button type="button" class="btn btn-secondary" (click)="onClear()">Clear</button>
-                <button type="submit" class="btn btn-primary" [disabled]="userForm.invalid">Save
+                <button type="submit" class="btn btn-primary" [disabled]="newUserForm.invalid" (click)="saveUser()">Save
                 </button>
             </div>
 

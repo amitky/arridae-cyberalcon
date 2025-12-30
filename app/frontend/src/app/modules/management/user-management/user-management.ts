@@ -4,9 +4,10 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { Table } from 'primeng/table';
 import { UserService } from '../../../DummyJsons/user-service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { ManagementService } from '../service/management.service';
+import { merge } from 'rxjs';
 
-export interface User {
-  id?: number;
+export interface NewUser {
   username?: string;
   email?: string;
   firstName?: string;
@@ -15,12 +16,17 @@ export interface User {
   roles?: string;
   userType?: string;
   clientId?: number | null;
-  createdBy?: number;
-  isActive?: boolean;
-  isLocked?: boolean;
-  lastLoginAt?: string | null;
+  active?: boolean;
+}
+
+export interface UserResponse {
+  id?: number;
+  username?: string;
+  email?: string;
+  userType?: string;
+  clientName?: string;
+  active?: boolean;
   createdAt?: Date | string;
-  updatedAt?: Date | string;
 }
 
 interface Column {
@@ -44,17 +50,21 @@ interface ExportColumn {
 export class UserManagement implements OnInit {
 
   isUpdateMode: boolean = false;
-
   isClientUser: boolean = false;
+  rows: number = 7;
+  totalRecords: number = 0;
+  isPasswordMismatch: boolean = false;
 
 
   userDialog: boolean = false;
 
-  users!: User[];
+  userResponses: UserResponse[] = [];
 
-  user!: User;
+  userResponse: UserResponse = {};
 
-  selectedUsers!: User[] | null;
+  newUser: NewUser = {};
+
+  selectedUsers!: UserResponse[] | null;
   submitted: boolean = false;
 
   statuses!: any[];
@@ -66,7 +76,7 @@ export class UserManagement implements OnInit {
   exportColumns!: ExportColumn[];
 
 
-  userForm: FormGroup = new FormGroup({
+  newUserForm: FormGroup = new FormGroup({
 
     username: new FormControl("", [Validators.required]),
     email: new FormControl("", [Validators.required, Validators.email]),
@@ -78,32 +88,41 @@ export class UserManagement implements OnInit {
     userType: new FormControl('INTERNAL', Validators.required),
     clientId: new FormControl(""),
     clientName: new FormControl(""),
-    createdBy: new FormControl(localStorage.getItem('userId')),
-    isActive: new FormControl(true),
-    isLocked: new FormControl(false),
-    lastLoginAt: new FormControl(null),
-    createdAt: new FormControl(null),
-    updatedAt: new FormControl(null),
+    active: new FormControl(true),
   });
 
 
   constructor(
-    private userService: UserService,
+    private managementService: ManagementService,
     private messageService: MessageService,
     private confirmationService: ConfirmationService,
     private cd: ChangeDetectorRef
   ) { }
 
-  exportCSV() {
+  exportCSV(): void {
+    if (!this.dt) return;
+
+    this.dt.exportFilename = 'user-list-' + new Date().toString().slice(0, 24);
     this.dt.exportCSV();
   }
 
+
   ngOnInit() {
-    this.loadDemoData();
-    this.userForm.get('userType')?.valueChanges.subscribe(value => {
+    this.loadUsersLazy({ first: 0, rows: this.rows });
+    this.newUserForm.get('userType')?.valueChanges.subscribe(value => {
       this.onUserTypeChange(value);
     });
+
+    this.listenToPasswordChanges();
+
   }
+
+
+  emailSearch(arg: string) {
+    console.log('Searching for email:', arg);
+  }
+
+
   onUserTypeChange(value: any) {
     if (value === 'CLIENT') {
       this.isClientUser = true;
@@ -113,72 +132,79 @@ export class UserManagement implements OnInit {
     }
   }
 
-  loadDemoData() {
-    this.userService.getUsers().then((data) => {
-      this.users = data;
+
+
+  /** convert expenseDate to Date objects for filteration purpose */
+  loadUsersLazy(event: any) {
+    const page = event.first / event.rows;
+    const size = event.rows;
+
+    this.managementService.getAllUsers(page, size).subscribe((res: any) => {
+      const data = res?.data;
+
+      this.userResponses = data?.content || [];
+      this.totalRecords = data?.totalElements || 0;
+
       this.cd.markForCheck();
     });
-
-
-    this.cols = [
-      { field: 'username', header: 'Username', customExportHeader: 'User List' },
-      { field: 'email', header: 'Email' },
-      { field: 'firstName', header: 'First Name' },
-      { field: 'lastName', header: 'Last Name' },
-      { field: 'createdAt', header: 'CreatedOn' },
-      { field: 'userType', header: 'User Type' },
-      { field: 'isActive', header: 'Status' }
-    ];
-
-    this.exportColumns = this.cols.map((col) => ({ title: col.header, dataKey: col.field }));
   }
+
 
 
 
   openNew() {
-    this.user = {};
+    this.newUser = {};
     this.submitted = false;
     this.userDialog = true;
   }
 
-  editUser(user: User) {
-    this.user = { ...user };
-    this.userDialog = true;
-  }
+  // editUser(user: User) {
+  //   this.user = { ...user };
+  //   this.userDialog = true;
+  // }
 
-  deleteSelectedUsers() {
-    this.confirmationService.confirm({
-      message: 'Are you sure you want to delete the selected users?',
-      header: 'Confirm',
-      icon: 'pi pi-exclamation-triangle',
-      rejectButtonProps: {
-        label: 'No',
-        severity: 'secondary',
-        variant: 'text'
-      },
-      acceptButtonProps: {
-        severity: 'danger',
-        label: 'Yes'
-      },
-      accept: () => {
-        this.users = this.users.filter((val) => !this.selectedUsers?.includes(val));
-        this.selectedUsers = null;
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Successful',
-          detail: 'Users Deleted',
-          life: 3000
-        });
-      }
-    });
-  }
+  // deleteSelectedUsers() {
+  //   this.confirmationService.confirm({
+  //     message: 'Are you sure you want to delete the selected users?',
+  //     header: 'Confirm',
+  //     icon: 'pi pi-exclamation-triangle',
+  //     rejectButtonProps: {
+  //       label: 'No',`
+  //       severity: 'secondary',
+  //       variant: 'text'
+  //     },
+  //     acceptButtonProps: {
+  //       severity: 'danger',
+  //       label: 'Yes'
+  //     },
+  //     accept: () => {
+  //       if (!this.users || !this.selectedUsers) return;
+
+  //       this.users = this.users.filter(
+  //         (val) => !this.selectedUsers!.includes(val)
+  //       );
+  //       this.selectedUsers = null;
+  //       this.messageService.add({
+  //         severity: 'success',
+  //         summary: 'Successful',
+  //         detail: 'Users Deleted',
+  //         life: 3000
+  //       });
+  //     }
+  //   });
+  // }
 
   hideDialog() {
     this.userDialog = false;
     this.submitted = false;
   }
 
-  deleteUser(user: User) {
+  editUser(userResponse: any) {
+    this.userResponse = { ...userResponse };
+    this.userDialog = true;
+  }
+
+  deleteUser(user: UserResponse) {
     this.confirmationService.confirm({
       message: 'Are you sure you want to delete ' + user.email + '?',
       header: 'Confirm',
@@ -193,8 +219,8 @@ export class UserManagement implements OnInit {
         label: 'Yes'
       },
       accept: () => {
-        this.users = this.users.filter((val) => val.id !== user.id);
-        this.user = {};
+        this.userResponses = this.userResponses.filter((val) => val.id !== user.id);
+        this.userResponse = {};
         this.messageService.add({
           severity: 'success',
           summary: 'Successful',
@@ -206,7 +232,7 @@ export class UserManagement implements OnInit {
   }
 
   findIndexById(id: number): number {
-    return this.users.findIndex(u => u.id === id);
+    return this.userResponses.findIndex(u => u.id === id);
   }
 
   createId(): string {
@@ -227,35 +253,42 @@ export class UserManagement implements OnInit {
 
   saveUser() {
     this.submitted = true;
-
-    if (this.user.username?.trim()) {
-      if (this.user.id) {
-        this.users[this.findIndexById(this.user.id)] = this.user;
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Successful',
-          detail: 'User Updated',
-          life: 3000
-        });
-      } else {
-        this.user.id = Number(this.createId());
-        this.users.push(this.user);
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Successful',
-          detail: 'User Created',
-          life: 3000
-        });
-      }
-
-      this.users = [...this.users];
-      this.userDialog = false;
-      this.user = {};
+    if (this.newUserForm.get('passwordHash')?.value !== this.newUserForm.get('againPasswordHash')?.value) {
+      this.isPasswordMismatch = true;
+      return;
     }
+
+    // if (this.newUser.username?.trim()) {
+    //   this.userResponses.push(this.newUser);
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Successful',
+      detail: 'User Created',
+      life: 3000
+    });
+
+
+    // this.userResponses = [...this.userResponses];
+    this.newUserForm.reset();
+    this.userDialog = false;
+    // this.newUser = {};
+    // }
+  }
+
+  listenToPasswordChanges() {
+    merge(
+      this.newUserForm.get('passwordHash')!.valueChanges,
+      this.newUserForm.get('againPasswordHash')!.valueChanges
+    ).subscribe(() => {
+      this.isPasswordMismatch = false;
+    });
   }
 
   onClear() {
-    throw new Error('Method not implemented.');
+    this.newUserForm.reset();
+    this.isPasswordMismatch = false;
+    this.newUserForm.get('userType')?.setValue('INTERNAL');
+
   }
 
 }

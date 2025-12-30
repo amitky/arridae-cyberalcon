@@ -6,7 +6,7 @@ import { authGuard } from './core/guards/authguard/auth-guard';
 export const routes: Routes = [
     {
         path: '',
-        redirectTo: 'user-management',
+        redirectTo: 'login',
         pathMatch: 'full'
     },
     {
