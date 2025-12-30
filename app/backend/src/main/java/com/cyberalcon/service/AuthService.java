@@ -35,6 +35,34 @@ public class AuthService {
                     return new LoginFailedException("Invalid username or password");
                 });
 
+        // Soft-deleted user check
+        if (!user.isActive()) {
+            log.warn("Login blocked: inactive (soft-deleted) user [{}]", user.getUsername());
+
+            loginAuditService.recordLoginAttempt(
+                    user.getId(),
+                    LoginStatus.FAILURE,
+                    clientIp,
+                    userAgent
+            );
+
+            throw new LoginFailedException("User account is inactive. Please contact administrator.");
+        }
+
+        // Locked user check (future-proof)
+        if (user.isLocked()) {
+            log.warn("Login blocked: locked user [{}]", user.getUsername());
+
+            loginAuditService.recordLoginAttempt(
+                    user.getId(),
+                    LoginStatus.FAILURE,
+                    clientIp,
+                    userAgent
+            );
+
+            throw new LoginFailedException("User account is locked.");
+        }
+
         // Password verification
         boolean passwordMatchResult = passwordEncoder.matches(request.getPassword(), user.getPasswordHash());
 

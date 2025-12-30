@@ -4,6 +4,7 @@ import com.cyberalcon.client.ClientRepository;
 import com.cyberalcon.client.entity.Client;
 import com.cyberalcon.entity.UserAccount;
 import com.cyberalcon.exception.BusinessException;
+import com.cyberalcon.exception.ResourceNotFoundException;
 import com.cyberalcon.repository.UserAccountRepository;
 import com.cyberalcon.service.PasswordService;
 import com.cyberalcon.usermanagement.dto.*;
@@ -30,14 +31,14 @@ public class UserManagementServiceImpl implements UserManagementService {
     private final PasswordService passwordService;
 
     @Override
-    public PagedResponse<UserListResponse> getAllUsersForManagement(int page, int size) {
+    public PagedResponse<UserListResponse> getAllUsersForManagement(int page, int size, String search) {
 
-        log.info("Fetching user list for User Management module");
+        log.info("Fetching users | page={}, size={}, emailFilter={}", page, size, search);
 
         PageRequest pageable = PageRequest.of(page, size);
 
 
-        Page<UserListResponse> usersPage  = userAccountRepository.findAllUsersForManagement(pageable);
+        Page<UserListResponse> usersPage  = userAccountRepository.findAllUsersForManagement(search,pageable);
 
         if (page >= usersPage.getTotalPages() && usersPage.getTotalPages() > 0) {
             throw new IllegalArgumentException(
@@ -181,4 +182,36 @@ public class UserManagementServiceImpl implements UserManagementService {
                 user.getCreatedAt()
         );
     }
+
+    @Transactional
+    public void softDeleteUser(Long userId, String adminUsername) {
+
+        log.info("Soft delete requested for userId={} by admin={}", userId, adminUsername);
+
+        UserAccount admin = userAccountRepository.findByUsername(adminUsername)
+                .orElseThrow(() -> new BusinessException("Admin not found"));
+
+        UserAccount user = userAccountRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (user.getId().equals(admin.getId())) {
+            throw new BusinessException("You cannot delete your own account");
+        }
+
+        if (!user.isActive()) {
+            throw new BusinessException("User is already inactive");
+        }
+
+        user.setActive(false);
+        user.setLocked(true);
+        userAccountRepository.save(user);
+
+        log.info(
+                "User soft deleted successfully. userId={}, username={}, deactivatedBy={}",
+                user.getId(),
+                user.getUsername(),
+                adminUsername
+        );
+    }
+
 }

@@ -6,6 +6,7 @@ import com.cyberalcon.exception.BusinessException;
 import com.cyberalcon.repository.UserAccountRepository;
 import com.cyberalcon.usermanagement.dto.CreateUserRequest;
 import com.cyberalcon.usermanagement.dto.PagedResponse;
+//import com.cyberalcon.usermanagement.dto.UpdateUserRequest;
 import com.cyberalcon.usermanagement.dto.UpdateUserRequest;
 import com.cyberalcon.usermanagement.dto.UserListResponse;
 import com.cyberalcon.usermanagement.service.UserManagementService;
@@ -30,11 +31,12 @@ public class UserManagementController {
     @GetMapping
     public ResponseEntity<ApiResponse<PagedResponse<UserListResponse>>> getUsers(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(required = false) String search
     ) {
 
         PagedResponse<UserListResponse> response =
-                userManagementService.getAllUsersForManagement(page, size);
+                userManagementService.getAllUsersForManagement(page, size, search);
 
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Users fetched successfully", response)
@@ -82,6 +84,22 @@ public class UserManagementController {
                 new ApiResponse<>(true, "User updated successfully", response)
         );
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteUser(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+
+        String username = authentication.getName(); // from JWT
+
+        userManagementService.softDeleteUser(id, username);
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "User deactivated successfully", null)
+        );
+    }
+
 
 
 }
