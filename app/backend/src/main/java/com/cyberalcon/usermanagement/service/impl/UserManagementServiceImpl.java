@@ -1,6 +1,6 @@
 package com.cyberalcon.usermanagement.service.impl;
 
-import com.cyberalcon.client.ClientRepository;
+import com.cyberalcon.client.repository.ClientRepository;
 import com.cyberalcon.client.entity.Client;
 import com.cyberalcon.entity.UserAccount;
 import com.cyberalcon.exception.BusinessException;
@@ -16,8 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
