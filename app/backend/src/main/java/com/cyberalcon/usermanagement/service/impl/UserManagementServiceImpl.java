@@ -177,11 +177,13 @@ public class UserManagementServiceImpl implements UserManagementService {
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
+                user.getFirstName(),
                 user.getUserType(),
                 client != null ? client.getClientName() : null,
                 user.isActive(),
                 user.getCreatedAt()
         );
+
     }
 
     @Transactional
