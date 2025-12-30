@@ -12,4 +12,5 @@ public class LoginResponse {
     private String email;
     private String roles;
     private String token;
+    private boolean forcePasswordChange;
 }

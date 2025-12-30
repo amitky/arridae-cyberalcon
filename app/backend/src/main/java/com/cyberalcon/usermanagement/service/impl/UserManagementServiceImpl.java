@@ -60,7 +60,7 @@ public class UserManagementServiceImpl implements UserManagementService {
     }
 
     @Transactional
-    public UserListResponse createUser(CreateUserRequest request, Long adminId) {
+    public CreateUserResponse createUser(CreateUserRequest request, Long adminId) {
 
         log.info("Create User request initiated by adminId={}", adminId);
         log.debug("Create User request payload: {}", request);
@@ -107,6 +107,7 @@ public class UserManagementServiceImpl implements UserManagementService {
 
         // Create entity
         UserAccount user = new UserAccount();
+        user.setFirstLogin(true);
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
         user.setFirstName(request.getFirstName());
@@ -126,14 +127,16 @@ public class UserManagementServiceImpl implements UserManagementService {
         // TODO later: email temp password
         log.info("Generating temporary password for user={}", request.getUsername());
 
-        return new UserListResponse(
+        return new CreateUserResponse(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
                 user.getUserType(),
                 client != null ? client.getClientName() : null,
                 user.isActive(),
-                user.getCreatedAt()
+                user.getCreatedAt(),
+                user.getCreatedBy(),
+                tempPassword
         );
     }
     @Transactional

@@ -30,5 +30,7 @@ public class CreateUserRequest {
     private String roles;        // ADMIN / USER
 
     private boolean active = true;
+
+    private String temporaryPassword;
 }
 

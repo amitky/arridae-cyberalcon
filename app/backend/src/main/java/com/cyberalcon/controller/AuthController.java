@@ -1,6 +1,7 @@
 package com.cyberalcon.controller;
 
 import com.cyberalcon.common.ApiResponse;
+import com.cyberalcon.dto.ChangePasswordRequest;
 import com.cyberalcon.dto.LoginRequest;
 import com.cyberalcon.dto.LoginResponse;
 import com.cyberalcon.security.JwtUtil;
@@ -51,16 +52,29 @@ public class AuthController {
                 getClientIp(httpRequest), // Extract client IP
                 getClientDevice(httpRequest)); // Extract user-agent / device info
 
-        // Generate JWT token after successful authentication
-        String token = jwtUtil.generateToken(
-                loginData.getUsername(),
-                loginData.getRoles()
-        );
-
-        loginData.setToken(token);
+        // ONLY generate token if NOT force password change
+        if (!loginData.isForcePasswordChange()) {
+            String token = jwtUtil.generateToken(
+                    loginData.getUsername(),
+                    loginData.getRoles()
+            );
+            loginData.setToken(token);
+        }
 
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(new ApiResponse<>(true, "Login successful", loginData));
     }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<ApiResponse<String>> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            @RequestHeader("X-Username") String username
+    ) {
+        authService.changePassword(username, request);
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Password changed successfully", null)
+        );
+    }
+
 }

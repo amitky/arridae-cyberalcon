@@ -4,11 +4,8 @@ import com.cyberalcon.common.ApiResponse;
 import com.cyberalcon.entity.UserAccount;
 import com.cyberalcon.exception.BusinessException;
 import com.cyberalcon.repository.UserAccountRepository;
-import com.cyberalcon.usermanagement.dto.CreateUserRequest;
-import com.cyberalcon.usermanagement.dto.PagedResponse;
+import com.cyberalcon.usermanagement.dto.*;
 //import com.cyberalcon.usermanagement.dto.UpdateUserRequest;
-import com.cyberalcon.usermanagement.dto.UpdateUserRequest;
-import com.cyberalcon.usermanagement.dto.UserListResponse;
 import com.cyberalcon.usermanagement.service.UserManagementService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +41,7 @@ public class UserManagementController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<UserListResponse>> createUser(
+    public ResponseEntity<ApiResponse<CreateUserResponse>> createUser(
             @Valid @RequestBody CreateUserRequest request,
             Authentication authentication) {
 
@@ -55,7 +52,7 @@ public class UserManagementController {
                 userAccountRepository.findByUsername(adminUsername)
                         .orElseThrow(() -> new BusinessException("Invalid admin"));
 
-        UserListResponse response =
+        CreateUserResponse response =
                 userManagementService.createUser(request, admin.getId());
 
         return ResponseEntity.ok(
