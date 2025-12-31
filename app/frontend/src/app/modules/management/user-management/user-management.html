@@ -107,12 +107,12 @@
             <!-- User Type -->
             <div class="mb-3">
                 <div class="d-flex align-items-center gap-4">
-                    <!-- Label -->
+
                     <label class="form-label mb-0 fw-bold" style="font-size: large;">
                         User Type: <span class="text-danger">*</span>
                     </label>
 
-                    <!-- Radio buttons -->
+
                     <div class="d-flex align-items-center gap-3">
                         <div class="form-check form-check-inline mb-0">
                             <input class="form-check-input" type="radio" id="internal" value="INTERNAL"
@@ -132,7 +132,6 @@
                     </div>
                 </div>
 
-                <!-- Validation message -->
                 @if (
                 newUserForm.get('userType')?.touched &&
                 newUserForm.get('userType')?.hasError('required')
@@ -150,13 +149,17 @@
             @if (isClientUser) {
             <div class="mb-3">
                 <label for="sel2" class="form-label fw-bold">Select Client: <span style="color: red;">*</span></label>
-                <select class="form-select" id="sel2" formControlName="clientName">
+                <select class="form-select" id="sel2" formControlName="clientName" placeholder="Select Client">
 
-                    <option value="" disabled selected>Choose a category</option>
-                    <option>
-                        FINANCE
+                    <option value="" disabled selected>Choose a Client</option>
+                    @for (client of clients; track client.id) {
+                    <option [value]="client.clientName">
+                        {{ client.clientName }}
                     </option>
-                    <option value="OTHERS">OTHERS</option>
+                    }
+
+
+
                 </select>
             </div>
 

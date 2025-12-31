@@ -29,6 +29,15 @@ export interface UserResponse {
   createdAt?: Date | string;
 }
 
+export interface GetClientsResponse {
+  id: number;
+  clientName: string;
+  clientType: string;
+  active: boolean;
+  createdAt: Date | string;
+}
+
+
 interface Column {
   field: string;
   header: string;
@@ -65,6 +74,8 @@ export class UserManagement implements OnInit {
 
   newUser: NewUser = {};
 
+  clients: GetClientsResponse[] = [];
+
   selectedUsers!: UserResponse[] | null;
   submitted: boolean = false;
 
@@ -88,7 +99,7 @@ export class UserManagement implements OnInit {
     roles: new FormControl("USER"),
     userType: new FormControl('INTERNAL', Validators.required),
     clientId: new FormControl(null),
-    clientName: new FormControl(null),
+    clientName: new FormControl(''),
     active: new FormControl(true),
   });
 
@@ -157,6 +168,20 @@ export class UserManagement implements OnInit {
     this.newUser = {};
     this.submitted = false;
     this.userDialog = true;
+    this.getClientList();
+  }
+
+  getClientList() {
+    this.managementService.getClients().subscribe({
+      next: (res: any) => {
+        this.clients = res?.data?.content || [];
+        console.log('Clients fetched:', this.clients);
+      }
+    });
+
+
+
+
   }
 
 
@@ -235,6 +260,7 @@ export class UserManagement implements OnInit {
     };
     userData.active = true;
     userData.roles = 'USER';
+    userData.clientId = this.isClientUser ? this.clients.find(c => c.clientName === userData.clientName)?.id || null : null;
     delete userData.againPasswordHash;
 
     this.managementService.createUser(userData).subscribe({
