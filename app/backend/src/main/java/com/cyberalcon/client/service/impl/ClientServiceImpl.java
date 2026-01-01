@@ -10,6 +10,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -44,5 +46,14 @@ public class ClientServiceImpl implements ClientService {
                 result.isLast()
         );
     }
+
+    @Override
+    public List<ClientResponse> getAllClients() {
+
+        log.info("Fetching all active clients (dropdown)");
+
+        return clientRepository.findAllActiveClients();
+    }
+
 
 }
