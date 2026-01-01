@@ -288,60 +288,69 @@
     </p-dialog>
 
     <p-dialog [(visible)]="filterDialog" [style]="{ width: '30%' }" header="Filter Users" [modal]="true">
-        <!-- User Type -->
-        <div class="mb-4">
-            <label class="form-label fw-semibold">User Type</label>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="userType" id="internal" value="INTERNAL">
-                <label class="form-check-label" for="internal">
-                    Internal
-                </label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="userType" id="client" value="CLIENT">
-                <label class="form-check-label" for="client">
-                    Client
-                </label>
-            </div>
-        </div>
+        <form [formGroup]="filterForm" (ngSubmit)="filterUsers()">
 
-        <!-- Client Name -->
-        <div class="mb-4">
-            <label for="clientName" class="form-label fw-semibold">Client Name</label>
-            <select class="form-select" id="clientName">
-                <option selected disabled>Select Client</option>
-                <option value="1">Client A</option>
-                <option value="2">Client B</option>
-                <option value="3">Client C</option>
-            </select>
-        </div>
+            <!-- User Type -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">User Type</label>
 
-        <!-- Status -->
-        <div class="mb-4">
-            <label class="form-label fw-semibold">Status</label>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="status" id="active" value="true">
-                <label class="form-check-label" for="active">
-                    Active
-                </label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="status" id="inactive" value="false">
-                <label class="form-check-label" for="inactive">
-                    Inactive
-                </label>
-            </div>
-        </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" formControlName="userType" id="internal"
+                        value="INTERNAL">
+                    <label class="form-check-label" for="internal">
+                        Internal
+                    </label>
+                </div>
 
-        <!-- Actions -->
-        <div class="d-flex justify-content-end gap-2">
-            <button class="btn btn-outline-secondary">
-                Clear
-            </button>
-            <button class="btn btn-primary">
-                Apply Filters
-            </button>
-        </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" formControlName="userType" id="client" value="CLIENT">
+                    <label class="form-check-label" for="client">
+                        Client
+                    </label>
+                </div>
+            </div>
+
+            <!-- Client Name -->
+            <div class="mb-4">
+                <label for="clientName" class="form-label fw-bold">Client Name</label>
+                <select class="form-select" id="clientName" formControlName="clientName">
+                    <option value="" disabled>Select Client</option>
+                    <option value="1">Client A</option>
+                    <option value="2">Client B</option>
+                    <option value="3">Client C</option>
+                </select>
+            </div>
+
+            <!-- Status -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">Status</label>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" formControlName="status" id="active" value="true">
+                    <label class="form-check-label" for="active">
+                        Active
+                    </label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" formControlName="status" id="inactive" value="false">
+                    <label class="form-check-label" for="inactive">
+                        Inactive
+                    </label>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex justify-content-end gap-2">
+                <button type="reset" class="btn btn-outline-secondary" (click)="filterForm.reset()">
+                    Clear
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    Apply Filters
+                </button>
+            </div>
+
+        </form>
 
     </p-dialog>
 

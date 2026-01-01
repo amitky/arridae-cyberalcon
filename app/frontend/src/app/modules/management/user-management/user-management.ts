@@ -59,6 +59,7 @@ interface ExportColumn {
 export class UserManagement implements OnInit {
 
 
+
   isUpdateMode: boolean = false;
   isClientUser: boolean = false;
   rows: number = 7;
@@ -105,6 +106,12 @@ export class UserManagement implements OnInit {
     active: new FormControl(true),
   });
 
+  filterForm = new FormGroup({
+    userType: new FormControl(''),
+    clientName: new FormControl({ value: '', disabled: true }),
+    status: new FormControl('')
+  });
+
 
   constructor(
     private managementService: ManagementService,
@@ -125,6 +132,17 @@ export class UserManagement implements OnInit {
     this.loadUsersLazy({ first: 0, rows: this.rows });
     this.newUserForm.get('userType')?.valueChanges.subscribe(value => {
       this.onUserTypeChange(value);
+    });
+
+    this.filterForm.get('userType')?.valueChanges.subscribe(value => {
+      const clientCtrl = this.filterForm.get('clientName');
+
+      if (value === 'CLIENT') {
+        clientCtrl?.enable();
+      } else {
+        clientCtrl?.disable();
+        clientCtrl?.reset();
+      }
     });
 
     this.listenToPasswordChanges();
@@ -450,5 +468,9 @@ export class UserManagement implements OnInit {
     event.preventDefault();
   }
 
+  filterUsers() {
+    console.log('Filter values:', this.filterForm.value);
+    this.filterDialog = false;
+  }
 
 }
