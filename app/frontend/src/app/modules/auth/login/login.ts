@@ -50,7 +50,7 @@ export class Login implements OnInit {
     });
   }
 
-  showSuccess(successMsg: string) {
+  showSuccess(successMsg: string, forcePasswordChange: boolean) {
     clearTimeout(this.successTimeout);
     this.successMsg = successMsg;
     this.isSuccess = true;
@@ -62,7 +62,10 @@ export class Login implements OnInit {
           this.successMsg = "";
           this.isSuccess = false;
           this.cdr.markForCheck();
-          this.router.navigate(['/user-management']);
+          if (forcePasswordChange)
+            this.router.navigate(['/reset-password']);
+          else
+            this.router.navigate(['/user-management']);
         });
       }, 500);
     });
@@ -104,7 +107,9 @@ export class Login implements OnInit {
         if (response.data) {
           localStorage.setItem("jwtToken", response.data.token);
           localStorage.setItem("user_role", response.data.roles);
-          this.showSuccess(response.message);
+          localStorage.setItem("username", response.data.username);
+          this.showSuccess(response.message, response.data.forcePasswordChange);
+
         }
       },
       error: (err) => {

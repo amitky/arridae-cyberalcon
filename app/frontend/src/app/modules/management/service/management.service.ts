@@ -24,5 +24,12 @@ export class ManagementService {
     return this.http.get(`${this.baseUrl}/clients/search`);
   }
 
+  deleteUser(id: number): Observable<any> {
+    return this.http.delete(
+      `${this.baseUrl}/users/${id}`
+    );
+  }
+
+
 
 }

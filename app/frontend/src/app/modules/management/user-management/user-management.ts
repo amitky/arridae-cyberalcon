@@ -58,6 +58,7 @@ interface ExportColumn {
 })
 export class UserManagement implements OnInit {
 
+
   isUpdateMode: boolean = false;
   isClientUser: boolean = false;
   rows: number = 7;
@@ -67,6 +68,7 @@ export class UserManagement implements OnInit {
 
 
   userDialog: boolean = false;
+  filterDialog: boolean = false;
 
   userResponses: UserResponse[] = [];
 
@@ -171,6 +173,10 @@ export class UserManagement implements OnInit {
     this.getClientList();
   }
 
+  applyFilter() {
+    this.filterDialog = true;
+  }
+
   getClientList() {
     this.managementService.getClients().subscribe({
       next: (res: any) => {
@@ -198,7 +204,7 @@ export class UserManagement implements OnInit {
 
   deleteUser(user: UserResponse) {
     this.confirmationService.confirm({
-      message: 'Are you sure you want to delete ' + user.email + '?',
+      message: 'Are you sure you want to deactivate ' + user.email + '?',
       header: 'Confirm',
       icon: 'pi pi-exclamation-triangle',
       rejectButtonProps: {
@@ -211,17 +217,97 @@ export class UserManagement implements OnInit {
         label: 'Yes'
       },
       accept: () => {
-        this.userResponses = this.userResponses.filter((val) => val.id !== user.id);
-        this.userResponse = {};
+
+
+        if (user.id != null && user.id != undefined) {
+          this.managementService.deleteUser(user.id).subscribe({
+            next: (res) => {
+              user.active = false;
+              this.userResponses = [...this.userResponses];
+              this.messageService.add({
+                severity: 'success',
+                summary: 'Deleted',
+                detail: res?.message || 'User Deactivated Successfully',
+                icon: 'pi pi-check-circle'
+              });
+            },
+            error: (err) => {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: err?.error?.message || 'Failed to delete user',
+                icon: 'pi pi-times-circle'
+              });
+            }
+          });
+        } else {
+          this.messageService.add({
+            severity: 'danger',
+            summary: 'Unsuccessful',
+            detail: 'Some error occurred while deleting user',
+            life: 3000
+          });
+        }
+
+      }
+    });
+  }
+
+
+  activateUser(user: UserResponse) {
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to activate ' + user.email + '?',
+      header: 'Confirm',
+      icon: 'pi pi-thumbs-up',
+      rejectButtonProps: {
+        label: 'No',
+        severity: 'secondary',
+        variant: 'text'
+      },
+      acceptButtonProps: {
+        severity: 'success',
+        label: 'Yes'
+      },
+      accept: () => {
+        user.active = true;
+        this.userResponses = [...this.userResponses];
+
         this.messageService.add({
           severity: 'success',
           summary: 'Successful',
-          detail: 'User Deleted',
+          detail: 'User deactivated',
           life: 3000
         });
       }
     });
   }
+
+  resetPassword(user: UserResponse) {
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to send the reset link for the password change for ' + user.email + '?',
+      header: 'Confirm',
+      icon: 'pi pi-send',
+      rejectButtonProps: {
+        label: 'No',
+        severity: 'secondary',
+        variant: 'text'
+      },
+      acceptButtonProps: {
+        severity: 'success',
+        label: 'Yes'
+      },
+      accept: () => {
+
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Successful',
+          detail: 'Password reset link sent',
+          life: 3000
+        });
+      }
+    });
+  }
+
 
   findIndexById(id: number): number {
     return this.userResponses.findIndex(u => u.id === id);

@@ -27,7 +27,7 @@
                                 <input type="text" (input)="removeSpacesForUsername($event)" class="form-control"
                                     formControlName="username" placeholder="Enter username" [ngClass]="{
                   'border-danger': useForm.controls['username'].touched && useForm.controls['username'].invalid
-                }" />
+                }" autocomplete="on" />
 
                                 @if (useForm.controls['username'].touched &&
                                 useForm.controls['username'].errors?.['required']) {
@@ -47,7 +47,7 @@
                                 <input [type]="passwordType" (input)="removeSpacesForPassword($event)"
                                     class="form-control" formControlName="pwd" placeholder="Enter password" [ngClass]="{
                   'border-danger': useForm.controls['pwd'].touched && useForm.controls['pwd'].invalid
-                }" />
+                }" autocomplete="on" />
 
                                 @if (useForm.controls['pwd'].touched && useForm.controls['pwd'].errors?.['required']) {
                                 <div class="text-danger">password is required</div>

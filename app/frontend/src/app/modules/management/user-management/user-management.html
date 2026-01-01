@@ -20,7 +20,9 @@
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <h5 style="margin: 0;">Manage Users</h5>
                 <div>
-                    <input pInputText type="text" (input)="onSearch($event.target.value)" placeholder="Search..."
+                    <p-button label="Filter" icon="pi pi-filter" severity="help" class="mx-4"
+                        (onClick)="applyFilter()" />
+                    <input pInputText type="text" (input)="onSearch($event.target.value)" placeholder="Search Email..."
                         style="padding: 1.2rem; height: 1rem;" />
                     <i class="pi pi-search" style="position: relative; left: -1.5rem;"></i>
                 </div>
@@ -88,9 +90,21 @@
                         (click)="editUser(userResponse)">
                     </p-button>
 
+                    @if (userResponse.active) {
                     <p-button icon="pi pi-trash" severity="danger" class="mx-1" [rounded]="true" [outlined]="true"
                         (click)="deleteUser(userResponse)">
                     </p-button>
+                    }
+                    @else {
+                    <p-button icon="pi pi-check" severity="success" class="mx-1" [rounded]="true" [outlined]="true"
+                        (click)="activateUser(userResponse)">
+                    </p-button>
+                    }
+
+                    <p-button icon="pi pi-key" class="mx-1" [rounded]="true" [outlined]="true"
+                        (click)="resetPassword(userResponse)">
+                    </p-button>
+
                 </td>
             </tr>
         </ng-template>
@@ -270,6 +284,64 @@
 
 
         </form>
+
+    </p-dialog>
+
+    <p-dialog [(visible)]="filterDialog" [style]="{ width: '30%' }" header="Filter Users" [modal]="true">
+        <!-- User Type -->
+        <div class="mb-4">
+            <label class="form-label fw-semibold">User Type</label>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="userType" id="internal" value="INTERNAL">
+                <label class="form-check-label" for="internal">
+                    Internal
+                </label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="userType" id="client" value="CLIENT">
+                <label class="form-check-label" for="client">
+                    Client
+                </label>
+            </div>
+        </div>
+
+        <!-- Client Name -->
+        <div class="mb-4">
+            <label for="clientName" class="form-label fw-semibold">Client Name</label>
+            <select class="form-select" id="clientName">
+                <option selected disabled>Select Client</option>
+                <option value="1">Client A</option>
+                <option value="2">Client B</option>
+                <option value="3">Client C</option>
+            </select>
+        </div>
+
+        <!-- Status -->
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Status</label>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="status" id="active" value="true">
+                <label class="form-check-label" for="active">
+                    Active
+                </label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="status" id="inactive" value="false">
+                <label class="form-check-label" for="inactive">
+                    Inactive
+                </label>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-outline-secondary">
+                Clear
+            </button>
+            <button class="btn btn-primary">
+                Apply Filters
+            </button>
+        </div>
 
     </p-dialog>
 
