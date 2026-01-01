@@ -5,7 +5,7 @@ import com.cyberalcon.entity.UserAccount;
 import com.cyberalcon.exception.BusinessException;
 import com.cyberalcon.repository.UserAccountRepository;
 import com.cyberalcon.usermanagement.dto.*;
-//import com.cyberalcon.usermanagement.dto.UpdateUserRequest;
+import com.cyberalcon.usermanagement.dto.UpdateUserRequest;
 import com.cyberalcon.usermanagement.service.UserManagementService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -119,8 +119,5 @@ public class UserManagementController {
                 new ApiResponse<>(true, "User reactivated successfully", null)
         );
     }
-
-
-
-
+    
 }

@@ -32,7 +32,8 @@ public class CorsConfig {
         config.setAllowedHeaders(List.of(
                 "Authorization",
                 "Content-Type",
-                "X-Requested-With"
+                "X-Requested-With",
+                "X-Username"
         ));
 
         // Exposed headers (if needed)
