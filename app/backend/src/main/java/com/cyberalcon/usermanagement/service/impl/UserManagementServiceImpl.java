@@ -225,4 +225,37 @@ public class UserManagementServiceImpl implements UserManagementService {
         );
     }
 
+    @Transactional
+    public void reactivateUser(Long userId, String adminUsername) {
+
+        log.info("Reactivate user requested for userId={} by admin={}", userId, adminUsername);
+
+        UserAccount admin = userAccountRepository.findByUsername(adminUsername)
+                .orElseThrow(() -> new BusinessException("Admin not found"));
+
+        UserAccount user = userAccountRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (user.getId().equals(admin.getId())) {
+            throw new BusinessException("You cannot reactivate your own account");
+        }
+
+        if (user.isActive()) {
+            throw new BusinessException("User is already active");
+        }
+
+        user.setActive(true);
+        user.setLocked(false);
+
+        userAccountRepository.save(user);
+
+        log.info(
+                "User reactivated successfully. userId={}, username={}, reactivatedBy={}",
+                user.getId(),
+                user.getUsername(),
+                adminUsername
+        );
+    }
+
+
 }

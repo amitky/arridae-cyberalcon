@@ -108,6 +108,19 @@ public class UserManagementController {
         );
     }
 
+    @PutMapping("/{userId}/reactivate")
+    public ResponseEntity<ApiResponse<String>> reactivateUser(
+            @PathVariable Long userId,
+            @RequestHeader("X-Username") String adminUsername
+    ) {
+        userManagementService.reactivateUser(userId, adminUsername);
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "User reactivated successfully", null)
+        );
+    }
+
+
 
 
 }

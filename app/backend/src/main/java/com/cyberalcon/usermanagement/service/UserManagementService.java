@@ -25,5 +25,7 @@ public interface UserManagementService {
 
     void softDeleteUser(Long userId, String adminUsername);
 
+    void reactivateUser(Long userId, String adminUsername);
+
 
 }
