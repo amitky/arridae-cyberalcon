@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 public interface ClientRepository extends JpaRepository<Client, Long> {
 
     @Query("""
@@ -28,4 +30,19 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
             @Param("type") String type,
             Pageable pageable
     );
+
+    @Query("""
+    SELECT new com.cyberalcon.client.dto.ClientResponse(
+        c.id,
+        c.clientName,
+        c.clientType,
+        c.active,
+        c.createdAt
+    )
+    FROM Client c
+    WHERE c.active = true
+    ORDER BY c.clientName ASC
+""")
+    List<ClientResponse> findAllActiveClients();
+
 }

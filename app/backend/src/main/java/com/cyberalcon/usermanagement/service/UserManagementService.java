@@ -9,7 +9,15 @@ import com.cyberalcon.usermanagement.dto.UserListResponse;
 
 public interface UserManagementService {
 
-    PagedResponse<UserListResponse> getAllUsersForManagement(int page, int size, String search);
+    PagedResponse<UserListResponse> getAllUsersForManagement(
+            int page,
+            int size,
+            String search,
+            UserType userType,
+            Boolean status,
+            Long clientId
+    );
+
 
     CreateUserResponse createUser(CreateUserRequest request, Long loggedInAdminId);
 

@@ -21,24 +21,44 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     Optional<UserAccount> findByIdAndActiveTrue(Long id);
 
     @Query("""
-        SELECT new com.cyberalcon.usermanagement.dto.UserListResponse(
-            u.id,
-            u.username,
-            u.email,
-            u.firstName,
-            u.userType,
-            c.clientName,
-            u.active,
-            u.createdAt
+    SELECT new com.cyberalcon.usermanagement.dto.UserListResponse(
+        u.id,
+        u.username,
+        u.email,
+        u.firstName,
+        u.userType,
+        CASE 
+            WHEN u.userType = com.cyberalcon.usermanagement.dto.UserType.CLIENT
+            THEN c.clientName
+            ELSE NULL
+        END,
+        u.active,
+        u.createdAt
+    )
+    FROM UserAccount u
+    LEFT JOIN u.client c
+    WHERE
+        (:search IS NULL
+            OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%'))
+            OR LOWER(u.username) LIKE LOWER(CONCAT('%', :search, '%'))
+            OR LOWER(u.firstName) LIKE LOWER(CONCAT('%', :search, '%'))
         )
-        FROM UserAccount u
-        LEFT JOIN Client c ON u.id = c.id
-        WHERE (:email IS NULL OR LOWER(u.email) LIKE LOWER(CONCAT('%', :email, '%')))
-        ORDER BY u.id ASC
-    """)
+        AND (:userType IS NULL OR u.userType = :userType)
+        AND (:status IS NULL OR u.active = :status)
+        AND (
+            :clientId IS NULL
+            OR (u.userType = com.cyberalcon.usermanagement.dto.UserType.CLIENT AND c.id = :clientId)
+        )
+    ORDER BY u.createdAt DESC
+""")
     Page<UserListResponse> findAllUsersForManagement(
-            @Param("email") String email,
+            @Param("search") String search,
+            @Param("userType") com.cyberalcon.usermanagement.dto.UserType userType,
+            @Param("status") Boolean status,
+            @Param("clientId") Long clientId,
             Pageable pageable
     );
+
+
 
 }

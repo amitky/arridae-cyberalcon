@@ -29,33 +29,41 @@ public class UserManagementServiceImpl implements UserManagementService {
     private final PasswordService passwordService;
 
     @Override
-    public PagedResponse<UserListResponse> getAllUsersForManagement(int page, int size, String search) {
+    public PagedResponse<UserListResponse> getAllUsersForManagement(
+            int page,
+            int size,
+            String search,
+            UserType userType,
+            Boolean status,
+            Long clientId
+    ) {
 
-        log.info("Fetching users | page={}, size={}, emailFilter={}", page, size, search);
+        log.info(
+                "Fetching users | page={}, size={}, search={}, userType={}, status={}, clientId={}",
+                page, size, search, userType, status, clientId
+        );
 
         PageRequest pageable = PageRequest.of(page, size);
 
-
-        Page<UserListResponse> usersPage  = userAccountRepository.findAllUsersForManagement(search,pageable);
-
-        if (page >= usersPage.getTotalPages() && usersPage.getTotalPages() > 0) {
-            throw new IllegalArgumentException(
-                    "Page number " + page + " exceeds total pages " + usersPage.getTotalPages()
-            );
-        }
-
-        log.debug("Total users fetched: {}", usersPage.getSize());
+        Page<UserListResponse> users =
+                userAccountRepository.findAllUsersForManagement(
+                        search,
+                        userType,
+                        status,
+                        clientId,
+                        pageable
+                );
 
         return new PagedResponse<>(
-                usersPage.getContent(),
-                usersPage.getNumber(),
-                usersPage.getSize(),
-                usersPage.getTotalElements(),
-                usersPage.getTotalPages(),
-                usersPage.isLast()
+                users.getContent(),
+                users.getNumber(),
+                users.getSize(),
+                users.getTotalElements(),
+                users.getTotalPages(),
+                users.isLast()
         );
-
     }
+
 
     @Transactional
     public CreateUserResponse createUser(CreateUserRequest request, Long adminId) {
