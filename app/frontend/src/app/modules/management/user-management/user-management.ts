@@ -12,7 +12,7 @@ export interface NewUser {
   email?: string;
   firstName?: string;
   lastName?: string;
-  passwordHash?: string;
+  password?: string;
   roles?: string;
   userType?: string;
   clientId?: number | null;
@@ -57,11 +57,9 @@ interface ExportColumn {
   styleUrl: './user-management.scss',
 })
 export class UserManagement implements OnInit {
-
-
   isUpdateMode: boolean = false;
   isClientUser: boolean = false;
-  rows: number = 7;
+  rows: number = 9;
   totalRecords: number = 0;
   isPasswordMismatch: boolean = false;
   searchValue: string = '';
@@ -96,14 +94,22 @@ export class UserManagement implements OnInit {
     email: new FormControl("", [Validators.required, Validators.pattern("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")]),
     firstName: new FormControl("", [Validators.required]),
     lastName: new FormControl(""),
-    passwordHash: new FormControl("", [Validators.required]),
-    againPasswordHash: new FormControl("", [Validators.required]),
+    password: new FormControl("", [Validators.required]),
+    againpassword: new FormControl("", [Validators.required]),
     roles: new FormControl("USER"),
     userType: new FormControl('INTERNAL', Validators.required),
     clientId: new FormControl(null),
     clientName: new FormControl(''),
     active: new FormControl(true),
   });
+
+  filterForm = new FormGroup({
+    userType: new FormControl(),
+    clientId: new FormControl({ value: null, disabled: true }),
+    status: new FormControl()
+  });
+
+
 
 
   constructor(
@@ -123,8 +129,20 @@ export class UserManagement implements OnInit {
 
   ngOnInit() {
     this.loadUsersLazy({ first: 0, rows: this.rows });
+    this.getClientList();
     this.newUserForm.get('userType')?.valueChanges.subscribe(value => {
       this.onUserTypeChange(value);
+    });
+
+    this.filterForm.get('userType')?.valueChanges.subscribe(value => {
+      const clientIdCtrl = this.filterForm.get('clientId');
+
+      if (value === 'CLIENT') {
+        clientIdCtrl?.enable();
+      } else {
+        clientIdCtrl?.disable();
+        clientIdCtrl?.reset();
+      }
     });
 
     this.listenToPasswordChanges();
@@ -152,15 +170,38 @@ export class UserManagement implements OnInit {
     const page = event.first / event.rows;
     const size = event.rows;
 
+    const userType = this.filterForm.get('userType')?.value || undefined;
+    const clientIdValue = this.filterForm.get('clientId')?.value;
+
+    const clientId = Number(clientIdValue);
+
+    const statusValue = this.filterForm.get('status')?.value;
+    const status =
+      statusValue !== null && statusValue !== undefined
+        ? statusValue === 'true'
+        : undefined;
+
+
+
+
     this.managementService
-      .getAllUsers(page, size, this.searchValue)
+      .getAllUsers(
+        page,
+        size,
+        this.searchValue || undefined,
+        userType,
+        status,
+        clientId
+      )
       .subscribe((res: any) => {
         const data = res?.data;
         this.userResponses = data?.content || [];
         this.totalRecords = data?.totalElements || 0;
         this.cd.markForCheck();
+        this.filterDialog = false;
       });
   }
+
 
 
 
@@ -170,7 +211,6 @@ export class UserManagement implements OnInit {
     this.newUser = {};
     this.submitted = false;
     this.userDialog = true;
-    this.getClientList();
   }
 
   applyFilter() {
@@ -198,13 +238,13 @@ export class UserManagement implements OnInit {
   }
 
   editUser(userResponse: any) {
-    this.userResponse = { ...userResponse };
-    this.userDialog = true;
+    // this.userResponse = { ...userResponse };
+    // this.userDialog = true;
   }
 
   deleteUser(user: UserResponse) {
     this.confirmationService.confirm({
-      message: 'Are you sure you want to deactivate ' + user.email + '?',
+      message: 'Are you sure you want to deactivate <strong>' + user.email + '</strong>&nbsp;?',
       header: 'Confirm',
       icon: 'pi pi-exclamation-triangle',
       rejectButtonProps: {
@@ -256,7 +296,7 @@ export class UserManagement implements OnInit {
 
   activateUser(user: UserResponse) {
     this.confirmationService.confirm({
-      message: 'Are you sure you want to activate ' + user.email + '?',
+      message: 'Are you sure you want to activate <strong>' + user.email + '</strong>&nbsp;?',
       header: 'Confirm',
       icon: 'pi pi-thumbs-up',
       rejectButtonProps: {
@@ -269,22 +309,46 @@ export class UserManagement implements OnInit {
         label: 'Yes'
       },
       accept: () => {
-        user.active = true;
-        this.userResponses = [...this.userResponses];
 
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Successful',
-          detail: 'User deactivated',
-          life: 3000
-        });
+        if (user.id != null && user.id != undefined) {
+          this.managementService.reactivateUser(user.id).subscribe({
+            next: (res) => {
+              user.active = true;
+              this.userResponses = [...this.userResponses];
+
+              this.messageService.add({
+                severity: 'success',
+                summary: 'Activated',
+                detail: res?.message || 'User Activated Successfully',
+                icon: 'pi pi-check-circle'
+              });
+            },
+            error: (err) => {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: err?.error?.message || 'Failed to activate user',
+                icon: 'pi pi-times-circle'
+              });
+            }
+          });
+        } else {
+          this.messageService.add({
+            severity: 'danger',
+            summary: 'Unsuccessful',
+            detail: 'Some error occurred while activating user',
+            life: 3000
+          });
+        }
+
       }
     });
   }
 
+
   resetPassword(user: UserResponse) {
     this.confirmationService.confirm({
-      message: 'Are you sure you want to send the reset link for the password change for ' + user.email + '?',
+      message: 'Are you sure you want to send the reset link for the password change for <strong>' + user.email + '</strong>?',
       header: 'Confirm',
       icon: 'pi pi-send',
       rejectButtonProps: {
@@ -334,8 +398,8 @@ export class UserManagement implements OnInit {
     if (this.newUserForm.invalid) {
       return;
     }
-    const password = this.newUserForm.get('passwordHash')?.value;
-    const confirmPassword = this.newUserForm.get('againPasswordHash')?.value;
+    const password = this.newUserForm.get('password')?.value;
+    const confirmPassword = this.newUserForm.get('againpassword')?.value;
 
     if (password !== confirmPassword) {
       this.isPasswordMismatch = true;
@@ -347,7 +411,7 @@ export class UserManagement implements OnInit {
     userData.active = true;
     userData.roles = 'USER';
     userData.clientId = this.isClientUser ? this.clients.find(c => c.clientName === userData.clientName)?.id || null : null;
-    delete userData.againPasswordHash;
+    delete userData.againpassword;
 
     this.managementService.createUser(userData).subscribe({
       next: (res: any) => {
@@ -384,8 +448,8 @@ export class UserManagement implements OnInit {
 
   listenToPasswordChanges() {
     merge(
-      this.newUserForm.get('passwordHash')!.valueChanges,
-      this.newUserForm.get('againPasswordHash')!.valueChanges
+      this.newUserForm.get('password')!.valueChanges,
+      this.newUserForm.get('againpassword')!.valueChanges
     ).subscribe(() => {
       this.isPasswordMismatch = false;
     });
@@ -425,12 +489,12 @@ export class UserManagement implements OnInit {
 
     passwordChars = passwordChars.sort(() => Math.random() - 0.5);
 
-    this.newUserForm.get('passwordHash')?.setValue(passwordChars.join(''));
+    this.newUserForm.get('password')?.setValue(passwordChars.join(''));
   }
 
 
   copyPassword() {
-    const password = this.newUserForm.get('passwordHash')?.value;
+    const password = this.newUserForm.get('password')?.value;
 
     if (!password) {
       return;
@@ -450,5 +514,14 @@ export class UserManagement implements OnInit {
     event.preventDefault();
   }
 
+  // filterUsers() {
+  //   console.log('Filter values:', this.filterForm.value);
+  //   this.filterDialog = false;
+  // }
+  resetPage() {
+    this.filterForm.reset();
+    this.filterDialog = false;
+    this.loadUsersLazy({ first: 0, rows: this.rows });
+  }
 
 }

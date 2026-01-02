@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { AuthService } from '../../service/auth-service';
 import { Message } from 'primeng/message';
@@ -23,7 +23,7 @@ export class ResetPassord {
 
   isPasswordMismatched: boolean = false;
 
-  constructor(private authService: AuthService, private messageService: MessageService) {
+  constructor(private authService: AuthService, private messageService: MessageService, private router: Router) {
     this.resetForm.get('reEnterNewPassword')?.valueChanges.subscribe(() => {
       this.isPasswordMismatched = false;
     });
@@ -88,7 +88,11 @@ export class ResetPassord {
                 life: 3000
               });
 
+
               this.resetForm.reset();
+              setTimeout(() => {
+                this.router.navigate(['/home']);
+              }, 500);
             },
             error: (err: any) => {
               this.messageService.add({
