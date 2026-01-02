@@ -57,9 +57,6 @@ interface ExportColumn {
   styleUrl: './user-management.scss',
 })
 export class UserManagement implements OnInit {
-
-
-
   isUpdateMode: boolean = false;
   isClientUser: boolean = false;
   rows: number = 7;
@@ -107,10 +104,12 @@ export class UserManagement implements OnInit {
   });
 
   filterForm = new FormGroup({
-    userType: new FormControl(''),
-    clientName: new FormControl({ value: '', disabled: true }),
-    status: new FormControl('')
+    userType: new FormControl(),
+    clientId: new FormControl({ value: null, disabled: true }),
+    status: new FormControl()
   });
+
+
 
 
   constructor(
@@ -130,18 +129,19 @@ export class UserManagement implements OnInit {
 
   ngOnInit() {
     this.loadUsersLazy({ first: 0, rows: this.rows });
+    this.getClientList();
     this.newUserForm.get('userType')?.valueChanges.subscribe(value => {
       this.onUserTypeChange(value);
     });
 
     this.filterForm.get('userType')?.valueChanges.subscribe(value => {
-      const clientCtrl = this.filterForm.get('clientName');
+      const clientIdCtrl = this.filterForm.get('clientId');
 
       if (value === 'CLIENT') {
-        clientCtrl?.enable();
+        clientIdCtrl?.enable();
       } else {
-        clientCtrl?.disable();
-        clientCtrl?.reset();
+        clientIdCtrl?.disable();
+        clientIdCtrl?.reset();
       }
     });
 
@@ -170,15 +170,38 @@ export class UserManagement implements OnInit {
     const page = event.first / event.rows;
     const size = event.rows;
 
+    const userType = this.filterForm.get('userType')?.value || undefined;
+    const clientIdValue = this.filterForm.get('clientId')?.value;
+
+    const clientId = Number(clientIdValue);
+
+    const statusValue = this.filterForm.get('status')?.value;
+    const status =
+      statusValue !== null && statusValue !== undefined
+        ? statusValue === 'true'
+        : undefined;
+
+
+
+
     this.managementService
-      .getAllUsers(page, size, this.searchValue)
+      .getAllUsers(
+        page,
+        size,
+        this.searchValue || undefined,
+        userType,
+        status,
+        clientId
+      )
       .subscribe((res: any) => {
         const data = res?.data;
         this.userResponses = data?.content || [];
         this.totalRecords = data?.totalElements || 0;
         this.cd.markForCheck();
+        this.filterDialog = false;
       });
   }
+
 
 
 
@@ -188,7 +211,6 @@ export class UserManagement implements OnInit {
     this.newUser = {};
     this.submitted = false;
     this.userDialog = true;
-    this.getClientList();
   }
 
   applyFilter() {
@@ -468,9 +490,14 @@ export class UserManagement implements OnInit {
     event.preventDefault();
   }
 
-  filterUsers() {
-    console.log('Filter values:', this.filterForm.value);
+  // filterUsers() {
+  //   console.log('Filter values:', this.filterForm.value);
+  //   this.filterDialog = false;
+  // }
+  resetPage() {
+    this.filterForm.reset();
     this.filterDialog = false;
+    this.loadUsersLazy({ first: 0, rows: this.rows });
   }
 
 }

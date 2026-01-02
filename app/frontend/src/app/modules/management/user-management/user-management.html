@@ -31,61 +31,54 @@
 
         <ng-template #header>
             <tr>
-
-
-                <th>
-                    Username
+                <th style="min-width: 8rem;  max-width: 8rem;">Username</th>
+                <th style="min-width: 12rem; max-width: 12rem;">Email</th>
+                <th style="min-width: 8rem;  max-width: 8rem;">First Name</th>
+                <th style="min-width: 8rem;  max-width: 8rem;">User Type</th>
+                <th style="min-width: 16rem; max-width: 16rem;">Client Name</th>
+                <th style="min-width: 10rem; max-width: 10rem;">Created On</th>
+                <th style="min-width: 6rem;  max-width: 6rem;">Status</th>
+                <th style="min-width: 15rem; max-width: 15rem; text-align: center;">
+                    Actions
                 </th>
 
-                <th>
-                    Email
-                </th>
-
-                <th>
-                    User Type
-                </th>
-
-                <th>
-                    Client Name
-                </th>
-
-                <th>
-                    CreatedOn
-                </th>
-
-                <!-- <th pSortableColumn="userType">
-                    User Type <p-sortIcon field="userType" />
-                </th> -->
-
-                <!-- <th pSortableColumn="active">
-                    Status <p-sortIcon field="active" />
-                </th> -->
-                <th>
-                    Status
-                </th>
-
-                <th style="text-align:center; min-width:10rem">Actions</th>
             </tr>
         </ng-template>
 
+
         <ng-template #body let-userResponse>
             <tr>
+                <td style="min-width: 8rem;  max-width: 8rem;">
+                    {{ userResponse.username }}
+                </td>
 
+                <td style="min-width: 12rem; max-width: 12rem; word-break: break-word;">
+                    {{ userResponse.email }}
+                </td>
 
-                <td>{{ userResponse.username }}</td>
-                <td>{{ userResponse.email }}</td>
-                <td>{{ userResponse.userType }}</td>
-                <td>{{ userResponse.clientName }}</td>
-                <td>{{ userResponse.createdAt }}</td>
+                <td style="min-width: 8rem;  max-width: 8rem;">
+                    {{ userResponse.firstName }}
+                </td>
 
+                <td style="min-width: 8rem;  max-width: 8rem;">
+                    {{ userResponse.userType }}
+                </td>
 
-                <td>
+                <td style="min-width: 16rem; max-width: 16rem; word-break: break-word;">
+                    {{ userResponse.clientName }}
+                </td>
+
+                <td style="min-width: 10rem; max-width: 10rem;">
+                    {{ userResponse.createdAt }}
+                </td>
+
+                <td style="min-width: 6rem;  max-width: 6rem;">
                     <p-tag [value]="userResponse.active ? 'Active' : 'Inactive'"
                         [severity]="userResponse.active ? 'success' : 'danger'">
                     </p-tag>
                 </td>
 
-                <td class="text-center">
+                <td style="min-width: 15rem; max-width: 15rem; text-align: center;">
                     <p-button icon="pi pi-pencil" class="mx-1" [rounded]="true" [outlined]="true"
                         (click)="editUser(userResponse)">
                     </p-button>
@@ -94,8 +87,7 @@
                     <p-button icon="pi pi-trash" severity="danger" class="mx-1" [rounded]="true" [outlined]="true"
                         (click)="deleteUser(userResponse)">
                     </p-button>
-                    }
-                    @else {
+                    } @else {
                     <p-button icon="pi pi-check" severity="success" class="mx-1" [rounded]="true" [outlined]="true"
                         (click)="activateUser(userResponse)">
                     </p-button>
@@ -104,10 +96,11 @@
                     <p-button icon="pi pi-key" class="mx-1" [rounded]="true" [outlined]="true"
                         (click)="resetPassword(userResponse)">
                     </p-button>
-
                 </td>
             </tr>
+
         </ng-template>
+
     </p-table>
 
 
@@ -288,7 +281,7 @@
     </p-dialog>
 
     <p-dialog [(visible)]="filterDialog" [style]="{ width: '30%' }" header="Filter Users" [modal]="true">
-        <form [formGroup]="filterForm" (ngSubmit)="filterUsers()">
+        <form [formGroup]="filterForm" (ngSubmit)="loadUsersLazy({ first: 0, rows: this.rows })">
 
             <!-- User Type -->
             <div class="mb-4">
@@ -312,12 +305,14 @@
 
             <!-- Client Name -->
             <div class="mb-4">
-                <label for="clientName" class="form-label fw-bold">Client Name</label>
-                <select class="form-select" id="clientName" formControlName="clientName">
+                <label for="clientId" class="form-label fw-bold">Client Name</label>
+                <select class="form-select" id="clientId" formControlName="clientId">
                     <option value="" disabled>Select Client</option>
-                    <option value="1">Client A</option>
-                    <option value="2">Client B</option>
-                    <option value="3">Client C</option>
+                    @for (client of clients; track client.id) {
+                    <option [value]="client.id">
+                        {{ client.clientName }}
+                    </option>
+                    }
                 </select>
             </div>
 
@@ -342,7 +337,7 @@
 
             <!-- Actions -->
             <div class="d-flex justify-content-end gap-2">
-                <button type="reset" class="btn btn-outline-secondary" (click)="filterForm.reset()">
+                <button type="reset" class="btn btn-outline-secondary" (click)="resetPage()">
                     Clear
                 </button>
                 <button type="submit" class="btn btn-primary">

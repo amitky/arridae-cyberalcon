@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { UserResponse } from '../user-management/user-management';
 import { Observable } from 'rxjs';
@@ -12,9 +12,38 @@ export class ManagementService {
 
   constructor(private http: HttpClient) { }
 
-  getAllUsers(page: number, size: number, searchEmail: string): Observable<any> {
-    return this.http.get(`${this.baseUrl}/users?page=${page}&size=${size}&search=${searchEmail}`);
+  getAllUsers(
+    page: number,
+    size: number,
+    search?: string,
+    userType?: string,
+    status?: boolean,
+    clientId?: number
+  ): Observable<any> {
+
+    let params = new HttpParams()
+      .set('page', page)
+      .set('size', size);
+
+    if (search) {
+      params = params.set('search', search);
+    }
+
+    if (userType) {
+      params = params.set('userType', userType);
+    }
+
+    if (status !== undefined) {
+      params = params.set('status', status);
+    }
+
+    if (clientId) {
+      params = params.set('clientId', clientId);
+    }
+
+    return this.http.get(`${this.baseUrl}/users`, { params });
   }
+
 
   createUser(userData: any): Observable<any> {
     return this.http.post(`${this.baseUrl}/users`, userData);
