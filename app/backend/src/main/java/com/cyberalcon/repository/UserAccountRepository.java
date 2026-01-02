@@ -41,7 +41,6 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
         (:search IS NULL
             OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%'))
             OR LOWER(u.username) LIKE LOWER(CONCAT('%', :search, '%'))
-            OR LOWER(u.firstName) LIKE LOWER(CONCAT('%', :search, '%'))
         )
         AND (:userType IS NULL OR u.userType = :userType)
         AND (:status IS NULL OR u.active = :status)

@@ -6,6 +6,7 @@ import com.cyberalcon.dto.ChangePasswordRequest;
 import com.cyberalcon.dto.LoginRequest;
 import com.cyberalcon.dto.LoginResponse;
 import com.cyberalcon.entity.UserAccount;
+import com.cyberalcon.exception.BusinessException;
 import com.cyberalcon.exception.LoginFailedException;
 import com.cyberalcon.repository.UserAccountRepository;
 import jakarta.transaction.Transactional;
@@ -92,8 +93,8 @@ public class AuthService {
                     user.getUsername(),
                     user.getEmail(),
                     user.getRoles(),
-                    null,          // ❌ NO TOKEN
-                    true           // ✅ FORCE PASSWORD CHANGE
+                    null,          // NO TOKEN
+                    true           // FORCE PASSWORD CHANGE
             );
         }
 
@@ -134,11 +135,17 @@ public class AuthService {
             throw new LoginFailedException("Old password is incorrect");
         }
 
+        // Prevent same password reuse
+        if (passwordEncoder.matches(request.getNewPassword(), user.getPasswordHash())) {
+            log.warn("Password change failed: new password same as old for user={}", username);
+            throw new BusinessException("New password must be different from old password");
+        }
+
         // Hash new password
         String newHashedPassword = passwordEncoder.encode(request.getNewPassword());
 
         user.setPasswordHash(newHashedPassword);
-        user.setFirstLogin(false);   // 🔥 MOST IMPORTANT
+        user.setFirstLogin(false);   // MOST IMPORTANT
         user.setUpdatedAt(LocalDateTime.now());
 
         userRepo.save(user);
