@@ -44,7 +44,7 @@ class UserManagementControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    // ================= GET USERS =================
+    //  GET USERS
     @Test
     @WithMockUser(roles = "ADMIN")
     void getUsers_success() throws Exception {
@@ -75,7 +75,7 @@ class UserManagementControllerTest {
                 .andExpect(jsonPath("$.data.content[0].username").value("kanha02"));
     }
 
-    // ================= CREATE USER =================
+    // CREATE USER
     @Test
     @WithMockUser(username = "admin1", roles = "ADMIN")
     void createUser_success() throws Exception {
@@ -104,8 +104,7 @@ class UserManagementControllerTest {
                 null,
                 true,
                 LocalDateTime.now(),
-                10L,
-                "temp@123"
+                10L
         );
 
         Mockito.when(userManagementService.createUser(Mockito.any(), Mockito.eq(10L)))
@@ -120,7 +119,7 @@ class UserManagementControllerTest {
                 .andExpect(jsonPath("$.data.username").value("testuser"));
     }
 
-    // ================= UPDATE USER =================
+    //  UPDATE USER
     @Test
     @WithMockUser(username = "admin1", roles = "ADMIN")
     void updateUser_success() throws Exception {
@@ -165,7 +164,7 @@ class UserManagementControllerTest {
                         .value("updated@cyberalcon.com"));
     }
 
-    // ================= DELETE USER =================
+    // DELETE USER
     @Test
     @WithMockUser(username = "admin1", roles = "ADMIN")
     void deleteUser_success() throws Exception {
@@ -182,7 +181,7 @@ class UserManagementControllerTest {
                         .value("User deactivated successfully"));
     }
 
-    // ================= REACTIVATE USER =================
+    //  REACTIVATE USER
     @Test
     @WithMockUser(roles = "ADMIN")
     void reactivateUser_success() throws Exception {

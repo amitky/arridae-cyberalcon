@@ -53,7 +53,7 @@ class UserManagementServiceImplTest {
         user.setCreatedAt(LocalDateTime.now());
     }
 
-    // ================= GET USERS =================
+    //  GET USERS
 
     @Test
     void getAllUsers_success() {
@@ -85,7 +85,7 @@ class UserManagementServiceImplTest {
         assertEquals("kanha", result.getContent().get(0).getUsername());
     }
 
-    // ================= CREATE USER =================
+    //  CREATE USER
 
     @Test
     void createUser_success_internal() {
@@ -125,7 +125,7 @@ class UserManagementServiceImplTest {
         );
     }
 
-    // ================= UPDATE USER =================
+    //  UPDATE USER
 
     @Test
     void updateUser_success() {
@@ -152,7 +152,7 @@ class UserManagementServiceImplTest {
         verify(userAccountRepository).save(user);
     }
 
-    // ================= SOFT DELETE USER =================
+    //  SOFT DELETE USER
 
     @Test
     void softDeleteUser_success() {
@@ -192,7 +192,7 @@ class UserManagementServiceImplTest {
         );
     }
 
-    // ================= REACTIVATE USER =================
+    //  REACTIVATE USER
 
     @Test
     void reactivateUser_success() {
