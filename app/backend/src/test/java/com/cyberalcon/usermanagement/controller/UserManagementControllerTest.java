@@ -88,6 +88,7 @@ class UserManagementControllerTest {
         request.setRoles("USER");
         request.setUserType(UserType.INTERNAL);
         request.setActive(true);
+        request.setPassword("Test@123");
 
         UserAccount admin = new UserAccount();
         admin.setId(10L);
@@ -107,8 +108,10 @@ class UserManagementControllerTest {
                 10L
         );
 
-        Mockito.when(userManagementService.createUser(Mockito.any(), Mockito.eq(10L)))
-                .thenReturn(response);
+        Mockito.when(userManagementService.createUser(
+                Mockito.any(CreateUserRequest.class),
+                Mockito.eq(10L))
+        ).thenReturn(response);
 
         mockMvc.perform(post("/api/users")
                         .with(csrf())
@@ -116,7 +119,9 @@ class UserManagementControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.username").value("testuser"));
+                .andExpect(jsonPath("$.data.username").value("testuser"))
+                .andExpect(jsonPath("$.data.email").value("test@cyberalcon.com"))
+                .andExpect(jsonPath("$.data.createdBy").value(10L));
     }
 
     //  UPDATE USER
