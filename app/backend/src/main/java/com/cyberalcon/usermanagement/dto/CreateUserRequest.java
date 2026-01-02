@@ -33,6 +33,5 @@ public class CreateUserRequest {
 
     @NotBlank(message = "Password is required")
     private String password;
-
 }
 

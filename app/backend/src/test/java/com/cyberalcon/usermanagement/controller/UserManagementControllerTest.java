@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(UserManagementController.class)
-@Import(TestSecurityConfig.class) //  IMPORTANT
+@Import(TestSecurityConfig.class)
 class UserManagementControllerTest {
 
     @Autowired
@@ -38,14 +38,13 @@ class UserManagementControllerTest {
     @MockBean
     private UserAccountRepository userAccountRepository;
 
-    @Autowired
-    private ObjectMapper objectMapper;
-
     @MockBean
     private JwtUtil jwtUtil;
 
-    // ================= GET USERS =================
+    @Autowired
+    private ObjectMapper objectMapper;
 
+    // ================= GET USERS =================
     @Test
     @WithMockUser(roles = "ADMIN")
     void getUsers_success() throws Exception {
@@ -64,8 +63,9 @@ class UserManagementControllerTest {
         PagedResponse<UserListResponse> pagedResponse =
                 new PagedResponse<>(List.of(user), 0, 5, 1, 1, true);
 
-        Mockito.when(userManagementService.getAllUsersForManagement(0, 5, null))
-                .thenReturn(pagedResponse);
+        Mockito.when(userManagementService.getAllUsersForManagement(
+                0, 5, null, null, null, null
+        )).thenReturn(pagedResponse);
 
         mockMvc.perform(get("/api/users")
                         .param("page", "0")
@@ -76,7 +76,6 @@ class UserManagementControllerTest {
     }
 
     // ================= CREATE USER =================
-
     @Test
     @WithMockUser(username = "admin1", roles = "ADMIN")
     void createUser_success() throws Exception {
@@ -113,7 +112,7 @@ class UserManagementControllerTest {
                 .thenReturn(response);
 
         mockMvc.perform(post("/api/users")
-                        .with(csrf()) // REQUIRED
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -152,8 +151,9 @@ class UserManagementControllerTest {
                 LocalDateTime.now()
         );
 
-        Mockito.when(userManagementService.updateUser(Mockito.eq(1L), Mockito.any(), Mockito.eq(10L)))
-                .thenReturn(response);
+        Mockito.when(userManagementService.updateUser(
+                Mockito.eq(1L), Mockito.any(), Mockito.eq(10L)
+        )).thenReturn(response);
 
         mockMvc.perform(put("/api/users/1")
                         .with(csrf())
@@ -161,11 +161,11 @@ class UserManagementControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.email").value("updated@cyberalcon.com"));
+                .andExpect(jsonPath("$.data.email")
+                        .value("updated@cyberalcon.com"));
     }
 
     // ================= DELETE USER =================
-
     @Test
     @WithMockUser(username = "admin1", roles = "ADMIN")
     void deleteUser_success() throws Exception {
@@ -175,10 +175,28 @@ class UserManagementControllerTest {
                 .softDeleteUser(5L, "admin1");
 
         mockMvc.perform(delete("/api/users/5")
-                        .with(csrf())) //  REQUIRED
+                        .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.message")
                         .value("User deactivated successfully"));
+    }
+
+    // ================= REACTIVATE USER =================
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void reactivateUser_success() throws Exception {
+
+        Mockito.doNothing()
+                .when(userManagementService)
+                .reactivateUser(5L, "admin1");
+
+        mockMvc.perform(put("/api/users/5/reactivate")
+                        .header("X-Username", "admin1")
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message")
+                        .value("User reactivated successfully"));
     }
 }

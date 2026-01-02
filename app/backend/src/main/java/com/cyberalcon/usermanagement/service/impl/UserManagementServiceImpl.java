@@ -129,9 +129,6 @@ public class UserManagementServiceImpl implements UserManagementService {
         userAccountRepository.save(user);
         log.info("User created successfully with userId={}", user.getId());
 
-        // TODO later: email temp password
-        log.info("Generating temporary password for user={}", request.getUsername());
-
         return new CreateUserResponse(
                 user.getId(),
                 user.getUsername(),
