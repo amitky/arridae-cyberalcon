@@ -37,7 +37,7 @@ public class UserManagementServiceImpl implements UserManagementService {
             Long clientId
     ) {
 
-        log.info(
+        log.debug(
                 "Fetching users | page={}, size={}, search={}, userType={}, status={}, clientId={}",
                 page, size, search, userType, status, clientId
         );

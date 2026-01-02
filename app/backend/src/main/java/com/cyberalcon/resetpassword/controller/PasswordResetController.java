@@ -35,6 +35,7 @@ public class PasswordResetController {
 
         passwordResetService.resetPassword(
                 request.getToken(),
+                request.getOldPassword(),
                 request.getNewPassword()
         );
 
