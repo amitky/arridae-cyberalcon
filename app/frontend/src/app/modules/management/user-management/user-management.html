@@ -14,7 +14,7 @@
     <p-table [value]="userResponses" [lazy]="true" (onLazyLoad)="loadUsersLazy($event)" [paginator]="true" [rows]="rows"
         [totalRecords]="totalRecords" [rowHover]="true" dataKey="id"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [showCurrentPageReport]="true"
-        [rowsPerPageOptions]="[7, 12, 18]">
+        [rowsPerPageOptions]="[7, 9, 12, 18]">
 
         <ng-template #caption>
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -224,7 +224,7 @@
                 </label>
 
                 <div class="input-group">
-                    <input type="text" class="form-control" formControlName="passwordHash" readonly />
+                    <input type="text" class="form-control" formControlName="password" readonly />
 
                     <button type="button" class="btn btn-outline-secondary" (click)="copyPassword()"
                         title="Copy Password">
@@ -238,8 +238,8 @@
 
 
                 @if (
-                newUserForm.controls['passwordHash'].touched &&
-                newUserForm.controls['passwordHash'].errors?.['required']
+                newUserForm.controls['password'].touched &&
+                newUserForm.controls['password'].errors?.['required']
                 ) {
                 <div class="text-danger">Password is required</div>
                 }
@@ -249,11 +249,11 @@
             <!-- Re-enter Password -->
             <div class="mb-3">
                 <label class="form-label fw-bold">Re-enter Password: <span style="color: red;">*</span></label>
-                <input type="text" class="form-control" formControlName="againPasswordHash"
-                    (paste)="disablePaste($event)" (copy)="disablePaste($event)" (cut)="disablePaste($event)" />
+                <input type="text" class="form-control" formControlName="againpassword" (paste)="disablePaste($event)"
+                    (copy)="disablePaste($event)" (cut)="disablePaste($event)" />
 
-                @if (newUserForm.controls['againPasswordHash'].touched &&
-                newUserForm.controls['againPasswordHash'].errors?.['required']) {
+                @if (newUserForm.controls['againpassword'].touched &&
+                newUserForm.controls['againpassword'].errors?.['required']) {
                 <div class="text-danger">Re-entering password is required</div>
                 }
 
@@ -338,7 +338,7 @@
             <!-- Actions -->
             <div class="d-flex justify-content-end gap-2">
                 <button type="reset" class="btn btn-outline-secondary" (click)="resetPage()">
-                    Clear
+                    Reset
                 </button>
                 <button type="submit" class="btn btn-primary">
                     Apply Filters

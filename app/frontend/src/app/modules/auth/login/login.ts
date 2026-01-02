@@ -62,11 +62,16 @@ export class Login implements OnInit {
           this.successMsg = "";
           this.isSuccess = false;
           this.cdr.markForCheck();
+          if (localStorage.getItem('user_role') === 'ADMIN') {
+            this.router.navigate(['/user-management']);
+            return;
+          }
           if (forcePasswordChange)
             this.router.navigate(['/reset-password']);
           else
-            this.router.navigate(['/user-management']);
+            this.router.navigate(['/home']);
         });
+
       }, 500);
     });
   }
