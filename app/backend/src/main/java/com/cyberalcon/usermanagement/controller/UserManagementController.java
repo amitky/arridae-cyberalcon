@@ -119,5 +119,5 @@ public class UserManagementController {
                 new ApiResponse<>(true, "User reactivated successfully", null)
         );
     }
-    
+
 }

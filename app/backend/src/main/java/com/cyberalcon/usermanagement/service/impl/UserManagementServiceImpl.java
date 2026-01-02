@@ -9,7 +9,6 @@ import com.cyberalcon.repository.UserAccountRepository;
 import com.cyberalcon.service.PasswordService;
 import com.cyberalcon.usermanagement.dto.*;
 import com.cyberalcon.usermanagement.service.UserManagementService;
-import com.cyberalcon.usermanagement.util.PasswordGeneratorUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -107,9 +106,9 @@ public class UserManagementServiceImpl implements UserManagementService {
         }
 
         // Generate temporary password
-        log.info("Generating temporary password for user={}", request.getUsername());
-        String tempPassword = PasswordGeneratorUtil.generate();
-        String hashedPassword = passwordService.hashPassword(tempPassword);
+        log.info("Hashing password received from frontend for user={}", request.getUsername());
+
+        String hashedPassword = passwordService.hashPassword(request.getPassword());
 
         // Create entity
         UserAccount user = new UserAccount();
@@ -141,8 +140,7 @@ public class UserManagementServiceImpl implements UserManagementService {
                 client != null ? client.getClientName() : null,
                 user.isActive(),
                 user.getCreatedAt(),
-                user.getCreatedBy(),
-                tempPassword
+                user.getCreatedBy()
         );
     }
     @Transactional

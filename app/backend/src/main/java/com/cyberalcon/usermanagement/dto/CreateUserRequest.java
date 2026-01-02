@@ -31,6 +31,8 @@ public class CreateUserRequest {
 
     private boolean active = true;
 
-    private String temporaryPassword;
+    @NotBlank(message = "Password is required")
+    private String password;
+
 }
 

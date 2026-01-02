@@ -1,5 +1,6 @@
 package com.cyberalcon.usermanagement.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -17,8 +18,4 @@ public class CreateUserResponse {
     private boolean active;
     private LocalDateTime createdAt;
     private Long createdBy;
-
-    // TEMP PASSWORD (only for first time)
-    private String temporaryPassword;
-
 }
