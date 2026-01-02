@@ -22,7 +22,6 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class UserManagementServiceImplTest {
 
@@ -47,11 +46,14 @@ class UserManagementServiceImplTest {
         user.setUsername("kanha");
         user.setEmail("kanha@cyberalcon.com");
         user.setFirstName("Kanha");
+        user.setLastName("Routa");
+        user.setRoles("USER");
+        user.setUserType(UserType.INTERNAL);
         user.setActive(true);
         user.setCreatedAt(LocalDateTime.now());
     }
 
-    // ---------------- GET USERS ----------------
+    // ================= GET USERS =================
 
     @Test
     void getAllUsers_success() {
@@ -70,17 +72,20 @@ class UserManagementServiceImplTest {
         Page<UserListResponse> page =
                 new PageImpl<>(List.of(response), PageRequest.of(0, 5), 1);
 
-        when(userAccountRepository.findAllUsersForManagement(null, PageRequest.of(0, 5)))
-                .thenReturn(page);
+        when(userAccountRepository.findAllUsersForManagement(
+                null, null, null, null, PageRequest.of(0, 5)
+        )).thenReturn(page);
 
         PagedResponse<UserListResponse> result =
-                userManagementService.getAllUsersForManagement(0, 5, null);
+                userManagementService.getAllUsersForManagement(
+                        0, 5, null, null, null, null
+                );
 
         assertEquals(1, result.getContent().size());
         assertEquals("kanha", result.getContent().get(0).getUsername());
     }
 
-    // ---------------- CREATE USER ----------------
+    // ================= CREATE USER =================
 
     @Test
     void createUser_success_internal() {
@@ -96,7 +101,7 @@ class UserManagementServiceImplTest {
 
         when(userAccountRepository.existsByUsername("newuser")).thenReturn(false);
         when(userAccountRepository.existsByEmail("new@cyberalcon.com")).thenReturn(false);
-        when(passwordService.hashPassword(anyString())).thenReturn("hashed");
+        when(passwordService.hashPassword(anyString())).thenReturn("hashedPassword");
 
         CreateUserResponse response =
                 userManagementService.createUser(request, 10L);
@@ -120,7 +125,7 @@ class UserManagementServiceImplTest {
         );
     }
 
-    // ---------------- UPDATE USER ----------------
+    // ================= UPDATE USER =================
 
     @Test
     void updateUser_success() {
@@ -129,7 +134,7 @@ class UserManagementServiceImplTest {
         request.setFirstName("Updated");
         request.setLastName("User");
         request.setEmail("updated@cyberalcon.com");
-        request.setRoles("USER");
+        request.setRoles("ADMIN");
         request.setUserType(UserType.INTERNAL);
         request.setActive(true);
 
@@ -143,10 +148,11 @@ class UserManagementServiceImplTest {
                 userManagementService.updateUser(1L, request, 10L);
 
         assertEquals("updated@cyberalcon.com", response.getEmail());
+        assertEquals("Updated", response.getFirstName());
         verify(userAccountRepository).save(user);
     }
 
-    // ---------------- SOFT DELETE USER ----------------
+    // ================= SOFT DELETE USER =================
 
     @Test
     void softDeleteUser_success() {
@@ -184,5 +190,30 @@ class UserManagementServiceImplTest {
                 BusinessException.class,
                 () -> userManagementService.softDeleteUser(1L, "admin")
         );
+    }
+
+    // ================= REACTIVATE USER =================
+
+    @Test
+    void reactivateUser_success() {
+
+        UserAccount admin = new UserAccount();
+        admin.setId(99L);
+        admin.setUsername("admin");
+
+        user.setActive(false);
+        user.setLocked(true);
+
+        when(userAccountRepository.findByUsername("admin"))
+                .thenReturn(Optional.of(admin));
+
+        when(userAccountRepository.findById(1L))
+                .thenReturn(Optional.of(user));
+
+        userManagementService.reactivateUser(1L, "admin");
+
+        assertTrue(user.isActive());
+        assertFalse(user.isLocked());
+        verify(userAccountRepository).save(user);
     }
 }
