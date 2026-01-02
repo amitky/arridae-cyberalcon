@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { UserResponse } from '../user-management/user-management';
 import { Observable } from 'rxjs';
@@ -58,6 +58,19 @@ export class ManagementService {
       `${this.baseUrl}/users/${id}`
     );
   }
+
+  reactivateUser(userId: number): Observable<any> {
+    const headers = new HttpHeaders({
+      'X-Username': localStorage.getItem('username') || '',
+    });
+
+    return this.http.put(
+      `${this.baseUrl}/users/${userId}/reactivate`,
+      {},
+      { headers }
+    );
+  }
+
 
 
 

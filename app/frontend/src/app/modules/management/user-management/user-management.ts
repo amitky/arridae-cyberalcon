@@ -238,8 +238,8 @@ export class UserManagement implements OnInit {
   }
 
   editUser(userResponse: any) {
-    this.userResponse = { ...userResponse };
-    this.userDialog = true;
+    // this.userResponse = { ...userResponse };
+    // this.userDialog = true;
   }
 
   deleteUser(user: UserResponse) {
@@ -309,18 +309,42 @@ export class UserManagement implements OnInit {
         label: 'Yes'
       },
       accept: () => {
-        user.active = true;
-        this.userResponses = [...this.userResponses];
 
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Successful',
-          detail: 'User deactivated',
-          life: 3000
-        });
+        if (user.id != null && user.id != undefined) {
+          this.managementService.reactivateUser(user.id).subscribe({
+            next: (res) => {
+              user.active = true;
+              this.userResponses = [...this.userResponses];
+
+              this.messageService.add({
+                severity: 'success',
+                summary: 'Activated',
+                detail: res?.message || 'User Activated Successfully',
+                icon: 'pi pi-check-circle'
+              });
+            },
+            error: (err) => {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: err?.error?.message || 'Failed to activate user',
+                icon: 'pi pi-times-circle'
+              });
+            }
+          });
+        } else {
+          this.messageService.add({
+            severity: 'danger',
+            summary: 'Unsuccessful',
+            detail: 'Some error occurred while activating user',
+            life: 3000
+          });
+        }
+
       }
     });
   }
+
 
   resetPassword(user: UserResponse) {
     this.confirmationService.confirm({
