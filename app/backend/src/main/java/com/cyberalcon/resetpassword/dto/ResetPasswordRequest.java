@@ -9,5 +9,8 @@ public class ResetPasswordRequest {
     private String token;
 
     @NotBlank
+    private String oldPassword;
+
+    @NotBlank
     private String newPassword;
 }

@@ -1,6 +1,5 @@
 package com.cyberalcon.usermanagement.service;
 
-import com.cyberalcon.client.entity.Client;
 import com.cyberalcon.client.repository.ClientRepository;
 import com.cyberalcon.entity.UserAccount;
 import com.cyberalcon.exception.BusinessException;
@@ -22,6 +21,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+
 @ExtendWith(MockitoExtension.class)
 class UserManagementServiceImplTest {
 
@@ -53,7 +53,7 @@ class UserManagementServiceImplTest {
         user.setCreatedAt(LocalDateTime.now());
     }
 
-    // ================= GET USERS =================
+    // GET USERS
 
     @Test
     void getAllUsers_success() {
@@ -85,11 +85,11 @@ class UserManagementServiceImplTest {
         assertEquals("kanha", result.getContent().get(0).getUsername());
     }
 
-    // ================= CREATE USER =================
-
+    //  CREATE USER
     @Test
     void createUser_success_internal() {
 
+        // Arrange
         CreateUserRequest request = new CreateUserRequest();
         request.setUsername("newuser");
         request.setEmail("new@cyberalcon.com");
@@ -101,15 +101,23 @@ class UserManagementServiceImplTest {
 
         when(userAccountRepository.existsByUsername("newuser")).thenReturn(false);
         when(userAccountRepository.existsByEmail("new@cyberalcon.com")).thenReturn(false);
-        when(passwordService.hashPassword(anyString())).thenReturn("hashedPassword");
 
+        // accept null password
+        when(passwordService.hashPassword(any()))
+                .thenReturn("hashedPassword");
         CreateUserResponse response =
                 userManagementService.createUser(request, 10L);
 
+        assertNotNull(response);
         assertEquals("newuser", response.getUsername());
+        assertEquals("new@cyberalcon.com", response.getEmail());
         assertEquals(UserType.INTERNAL, response.getUserType());
+        assertEquals(10L, response.getCreatedBy());
+        assertTrue(response.isActive());
+
         verify(userAccountRepository).save(any(UserAccount.class));
     }
+
 
     @Test
     void createUser_usernameAlreadyExists() {
@@ -125,7 +133,7 @@ class UserManagementServiceImplTest {
         );
     }
 
-    // ================= UPDATE USER =================
+    //  UPDATE USER
 
     @Test
     void updateUser_success() {
@@ -152,7 +160,7 @@ class UserManagementServiceImplTest {
         verify(userAccountRepository).save(user);
     }
 
-    // ================= SOFT DELETE USER =================
+    //  SOFT DELETE USER
 
     @Test
     void softDeleteUser_success() {
@@ -192,7 +200,7 @@ class UserManagementServiceImplTest {
         );
     }
 
-    // ================= REACTIVATE USER =================
+    //  REACTIVATE USER
 
     @Test
     void reactivateUser_success() {

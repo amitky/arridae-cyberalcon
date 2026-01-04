@@ -60,9 +60,16 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         log.info("Password reset link sent to {}", user.getEmail());
     }
 
-    @Override
-    public void resetPassword(String token, String newPassword) {
+//
 
+    @Override
+    @Transactional
+    public void resetPassword(
+            String token,
+            String oldPassword,
+            String newPassword) {
+
+        // Validate token
         PasswordResetToken resetToken = tokenRepository.findByToken(token)
                 .orElseThrow(() -> new BusinessException("Reset link expired"));
 
@@ -74,15 +81,32 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             throw new BusinessException("Reset link expired");
         }
 
+        // Get user
         UserAccount user = resetToken.getUser();
 
-        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        // Validate old password
+        boolean isOldPasswordCorrect = passwordEncoder.matches(
+                oldPassword,
+                user.getPasswordHash()
+        );
+
+        if (!isOldPasswordCorrect) {
+            throw new BusinessException("Old password is incorrect");
+        }
+
+        // Encode & update new password
+        user.setPasswordHash(
+                passwordEncoder.encode(newPassword)
+        );
+
         user.setFirstLogin(false);
         userAccountRepository.save(user);
 
+        // Invalidate token (single-use)
         resetToken.setUsed(true);
         tokenRepository.save(resetToken);
 
         log.info("Password reset successful for userId={}", user.getId());
     }
+
 }

@@ -4,5 +4,5 @@ public interface PasswordResetService {
 
     void initiatePasswordReset(Long userId);
 
-    void resetPassword(String token, String newPassword);
+    void resetPassword(String token, String oldPassword, String newPassword);
 }
