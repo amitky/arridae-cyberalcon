@@ -10,10 +10,10 @@ export const authGuard: CanActivateFn = (route, state) => {
     return true;
   }
   if (userRole === 'USER') {
-    router.navigate(['/user-access-page']);
+    router.navigate(['/unauthorized']);
     return false;
   }
 
-  router.navigate(['/login']);
+  router.navigate(['/unauthorized']);
   return false;
 };

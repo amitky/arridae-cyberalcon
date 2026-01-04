@@ -59,7 +59,7 @@ interface ExportColumn {
 export class UserManagement implements OnInit {
   isUpdateMode: boolean = false;
   isClientUser: boolean = false;
-  rows: number = 9;
+  rows: number = 10;
   totalRecords: number = 0;
   isPasswordMismatch: boolean = false;
   searchValue: string = '';

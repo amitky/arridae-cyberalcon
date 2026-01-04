@@ -14,17 +14,19 @@
     <p-table [value]="userResponses" [lazy]="true" (onLazyLoad)="loadUsersLazy($event)" [paginator]="true" [rows]="rows"
         [totalRecords]="totalRecords" [rowHover]="true" dataKey="id"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [showCurrentPageReport]="true"
-        [rowsPerPageOptions]="[7, 9, 12, 18]">
+        [rowsPerPageOptions]="[5, 10, 15, 30, 50]">
 
         <ng-template #caption>
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <h5 style="margin: 0;">Manage Users</h5>
                 <div>
-                    <p-button label="Filter" icon="pi pi-filter" severity="help" class="mx-4"
-                        (onClick)="applyFilter()" />
+
                     <input pInputText type="text" (input)="onSearch($event.target.value)" placeholder="Search Email..."
                         style="padding: 1.2rem; height: 1rem;" />
                     <i class="pi pi-search" style="position: relative; left: -1.5rem;"></i>
+                    <p-button label="Filter" icon="pi pi-filter" severity="help" class="mx-4"
+                        (onClick)="applyFilter()" />
+
                 </div>
             </div>
         </ng-template>
@@ -144,7 +146,7 @@
                 newUserForm.get('userType')?.hasError('required')
                 ) {
                 <div class="text-danger mt-1 ms-5">
-                    User type is required
+                    User type is required.
                 </div>
                 }
             </div>
@@ -178,7 +180,7 @@
 
                 @if (newUserForm.controls['username'].touched &&
                 newUserForm.controls['username'].errors?.['required']) {
-                <div class="text-danger">username is required</div>
+                <div class="text-danger">Username is required.</div>
                 }
             </div>
 
@@ -190,12 +192,12 @@
 
                 @if (newUserForm.controls['email'].touched &&
                 newUserForm.controls['email'].errors?.['required']) {
-                <div class="text-danger">Email is required</div>
+                <div class="text-danger">Email is required.</div>
                 }
 
                 @if (newUserForm.controls['email'].touched &&
                 newUserForm.controls['email'].errors?.['pattern']) {
-                <div class="text-danger">Invalid email</div>
+                <div class="text-danger">Invalid email.</div>
                 }
             </div>
 
@@ -206,7 +208,7 @@
 
                 @if (newUserForm.controls['firstName'].touched &&
                 newUserForm.controls['firstName'].errors?.['required']) {
-                <div class="text-danger">first name is required</div>
+                <div class="text-danger">First name is required.</div>
                 }
 
             </div>
@@ -241,7 +243,7 @@
                 newUserForm.controls['password'].touched &&
                 newUserForm.controls['password'].errors?.['required']
                 ) {
-                <div class="text-danger">Password is required</div>
+                <div class="text-danger">Password is required.</div>
                 }
             </div>
 
@@ -254,12 +256,12 @@
 
                 @if (newUserForm.controls['againpassword'].touched &&
                 newUserForm.controls['againpassword'].errors?.['required']) {
-                <div class="text-danger">Re-entering password is required</div>
+                <div class="text-danger">Re-entering password is required.</div>
                 }
 
 
                 @if (isPasswordMismatch) {
-                <div class="text-danger">Passwords do not match</div>
+                <div class="text-danger">Passwords do not match.</div>
                 }
             </div>
 

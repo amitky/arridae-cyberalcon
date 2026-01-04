@@ -31,7 +31,7 @@
 
                                 @if (useForm.controls['username'].touched &&
                                 useForm.controls['username'].errors?.['required']) {
-                                <div class="text-danger">username is required</div>
+                                <div class="text-danger">Username is required.</div>
                                 }
                                 <!-- pattern="^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$" -->
 
@@ -50,7 +50,7 @@
                 }" autocomplete="on" />
 
                                 @if (useForm.controls['pwd'].touched && useForm.controls['pwd'].errors?.['required']) {
-                                <div class="text-danger">password is required</div>
+                                <div class="text-danger">Password is required.</div>
                                 }
 
                                 <i [class]="visiblePassword ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'"

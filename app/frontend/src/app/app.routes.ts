@@ -4,6 +4,7 @@ import { UserManagement } from './modules/management/user-management/user-manage
 import { authGuard } from './core/guards/authguard/auth-guard';
 import { ResetPassord } from './modules/auth/reset-password/reset-password/reset-password';
 import { Register } from './modules/auth/register/register';
+import { Unauthorized } from './shared/components/unauthorized/unauthorized';
 
 export const routes: Routes = [
     {
@@ -27,6 +28,10 @@ export const routes: Routes = [
     {
         path: 'home',
         component: Register,
+    },
+    {
+        path: 'unauthorized',
+        component: Unauthorized
     },
     {
         path: '**',
