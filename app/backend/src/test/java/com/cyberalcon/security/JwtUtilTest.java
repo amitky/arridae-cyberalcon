@@ -1,5 +1,6 @@
 package com.cyberalcon.security;
 
+import com.cyberalcon.auth.login.security.JwtUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

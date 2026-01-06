@@ -1,12 +1,12 @@
 package com.cyberalcon.service;
 
-import com.cyberalcon.audit.dto.LoginStatus;
-import com.cyberalcon.audit.service.LoginAuditService;
-import com.cyberalcon.dto.LoginRequest;
-import com.cyberalcon.dto.LoginResponse;
-import com.cyberalcon.entity.UserAccount;
+import com.cyberalcon.auth.audit.service.LoginAuditService;
+import com.cyberalcon.auth.login.dto.LoginRequest;
+import com.cyberalcon.auth.login.dto.LoginResponse;
+import com.cyberalcon.auth.login.entity.UserAccount;
+import com.cyberalcon.auth.login.service.AuthService;
 import com.cyberalcon.exception.LoginFailedException;
-import com.cyberalcon.repository.UserAccountRepository;
+import com.cyberalcon.auth.login.repository.UserAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,6 +1,6 @@
 package com.cyberalcon.resetpassword.entity;
 
-import com.cyberalcon.entity.UserAccount;
+import com.cyberalcon.auth.login.entity.UserAccount;
 import jakarta.persistence.*;
 import lombok.*;
 

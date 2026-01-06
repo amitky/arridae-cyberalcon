@@ -1,9 +1,9 @@
 package com.cyberalcon.audit.service;
 
-import com.cyberalcon.audit.dto.LoginStatus;
-import com.cyberalcon.audit.entity.LoginAudit;
-import com.cyberalcon.audit.service.impl.LoginAuditServiceImpl;
-import com.cyberalcon.audit.repository.LoginAuditRepository;
+import com.cyberalcon.auth.audit.dto.LoginStatus;
+import com.cyberalcon.auth.audit.entity.LoginAudit;
+import com.cyberalcon.auth.audit.service.impl.LoginAuditServiceImpl;
+import com.cyberalcon.auth.audit.repository.LoginAuditRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
