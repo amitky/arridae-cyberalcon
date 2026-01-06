@@ -7,6 +7,7 @@ import com.cyberalcon.exception.BusinessException;
 import com.cyberalcon.exception.ResourceNotFoundException;
 import com.cyberalcon.auth.login.repository.UserAccountRepository;
 import com.cyberalcon.auth.login.service.PasswordService;
+import com.cyberalcon.resetpassword.service.PasswordResetService;
 import com.cyberalcon.user_management.dto.*;
 import com.cyberalcon.user_management.service.UserManagementService;
 import jakarta.transaction.Transactional;
@@ -26,6 +27,8 @@ public class UserManagementServiceImpl implements UserManagementService {
     private final ClientRepository clientRepository;
 
     private final PasswordService passwordService;
+
+    private final PasswordResetService passwordResetService;
 
     @Override
     public PagedResponse<UserListResponse> getAllUsers(
@@ -107,12 +110,12 @@ public class UserManagementServiceImpl implements UserManagementService {
 
         // Generate temporary password
         log.info("Hashing password received from frontend for user={}", request.getUsername());
-
+        passwordService.validatePasswordStrength(request.getPassword());
         String hashedPassword = passwordService.hashPassword(request.getPassword());
 
         // Create entity
         UserAccount user = new UserAccount();
-        user.setFirstLogin(true);
+        user.setFirstLogin(request.getForcePasswordReset());
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
         user.setFirstName(request.getFirstName());
@@ -129,9 +132,16 @@ public class UserManagementServiceImpl implements UserManagementService {
         userAccountRepository.save(user);
         log.info("User created successfully with userId={}", user.getId());
 
+        if (Boolean.TRUE.equals(request.getForcePasswordReset())) {
+            log.info("Force password reset enabled. Sending reset email to user={}", user.getUsername());
+            passwordResetService.initiatePasswordReset(user.getId());
+        }
+
         return new CreateUserResponse(
                 user.getId(),
                 user.getUsername(),
+                user.getFirstName(),
+                user.getLastName(),
                 user.getEmail(),
                 user.getUserType(),
                 client != null ? client.getClientName() : null,
@@ -139,6 +149,7 @@ public class UserManagementServiceImpl implements UserManagementService {
                 user.getCreatedAt(),
                 user.getCreatedBy()
         );
+
     }
     @Transactional
     @Override
