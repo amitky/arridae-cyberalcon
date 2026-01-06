@@ -1,0 +1,4 @@
+# ===== LOG FILES =====
+logs/
+*.log
+app/backend/logs/

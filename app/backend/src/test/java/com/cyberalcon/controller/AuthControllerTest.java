@@ -1,10 +1,11 @@
 package com.cyberalcon.controller;
 
-import com.cyberalcon.dto.LoginRequest;
-import com.cyberalcon.dto.LoginResponse;
+import com.cyberalcon.auth.login.controller.AuthController;
+import com.cyberalcon.auth.login.dto.LoginRequest;
+import com.cyberalcon.auth.login.dto.LoginResponse;
 import com.cyberalcon.exception.GlobalExceptionHandler;
-import com.cyberalcon.security.JwtUtil;
-import com.cyberalcon.service.AuthService;
+import com.cyberalcon.auth.login.security.JwtUtil;
+import com.cyberalcon.auth.login.service.AuthService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

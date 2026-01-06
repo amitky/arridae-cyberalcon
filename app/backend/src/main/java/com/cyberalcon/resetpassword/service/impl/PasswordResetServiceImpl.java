@@ -1,8 +1,8 @@
 package com.cyberalcon.resetpassword.service.impl;
 
-import com.cyberalcon.entity.UserAccount;
+import com.cyberalcon.auth.login.entity.UserAccount;
 import com.cyberalcon.exception.BusinessException;
-import com.cyberalcon.repository.UserAccountRepository;
+import com.cyberalcon.auth.login.repository.UserAccountRepository;
 import com.cyberalcon.resetpassword.entity.PasswordResetToken;
 import com.cyberalcon.resetpassword.repository.PasswordResetTokenRepository;
 import com.cyberalcon.resetpassword.service.EmailService;
