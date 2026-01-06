@@ -72,6 +72,14 @@ export class ManagementService {
   }
 
 
+  resetPassword(userId: number): Observable<any> {
+    return this.http.post(
+      `${this.baseUrl}/password/reset-password/${userId}`,
+      {}
+    );
+  }
+
+
 
 
 }

@@ -17,12 +17,15 @@ export interface NewUser {
   userType?: string;
   clientId?: number | null;
   active?: boolean;
+  forceReset?: boolean;
 }
 
 export interface UserResponse {
   id?: number;
   username?: string;
   email?: string;
+  firstName?: string;
+  lastName?: string;
   userType?: string;
   clientName?: string;
   active?: boolean;
@@ -348,27 +351,52 @@ export class UserManagement implements OnInit {
 
   resetPassword(user: UserResponse) {
     this.confirmationService.confirm({
-      message: 'Are you sure you want to send the reset link for the password change for <strong>' + user.email + '</strong>?',
-      header: 'Confirm',
+      message:
+        'Are you sure you want to send the password reset link to <strong>' +
+        user.email +
+        '</strong>?',
+      header: 'Confirm Password Reset',
       icon: 'pi pi-send',
       rejectButtonProps: {
         label: 'No',
         severity: 'secondary',
-        variant: 'text'
+        variant: 'text',
       },
       acceptButtonProps: {
         severity: 'success',
-        label: 'Yes'
+        label: 'Yes',
       },
       accept: () => {
-
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Successful',
-          detail: 'Password reset link sent',
-          life: 3000
-        });
-      }
+        if (user.id != undefined) {
+          this.managementService.resetPassword(user.id).subscribe({
+            next: (res: any) => {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'Success',
+                detail: res.message || 'Reset link sent successfully',
+                life: 3000,
+              });
+            },
+            error: (err: any) => {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Failed',
+                detail:
+                  err?.error?.message ||
+                  'Failed to send password reset link',
+                life: 3000,
+              });
+            },
+          });
+        } else {
+          this.messageService.add({
+            severity: 'danger',
+            summary: 'Unsuccessful',
+            detail: 'Some error occurred while resetting password',
+            life: 3000
+          });
+        }
+      },
     });
   }
 
@@ -510,9 +538,9 @@ export class UserManagement implements OnInit {
     });
   }
 
-  disablePaste(event: Event): void {
-    event.preventDefault();
-  }
+  // disablePaste(event: Event): void {
+  //   event.preventDefault();
+  // }
 
   // filterUsers() {
   //   console.log('Filter values:', this.filterForm.value);
