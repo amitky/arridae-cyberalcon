@@ -11,6 +11,8 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
 
+    String changePasswordLink = "http://localhost:4200/login";
+
     public void sendPasswordResetEmail(String to, String name, String resetLink) {
 
         SimpleMailMessage message = new SimpleMailMessage();
@@ -56,7 +58,7 @@ public class EmailService {
                         "Username: " + username + "\n" +
                         "Temporary Password: " + password + "\n\n" +
                         "Please change your password using the link below:\n" +
-                        changePasswordLink + "\n\n" +
+                        changePasswordLink +
                         "For security reasons, change your password immediately after login.\n\n" +
                         "Regards,\n" +
                         "CyberAlcon Team"
