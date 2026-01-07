@@ -38,4 +38,31 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+    public void sendNewUserCredentialsEmail(
+            String to,
+            String name,
+            String username,
+            String password,
+            String changePasswordLink
+    ) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setSubject("Your Account Credentials");
+
+        message.setText(
+                "Dear " + name + ",\n\n" +
+                        "Your account has been created.\n\n" +
+                        "Username: " + username + "\n" +
+                        "Temporary Password: " + password + "\n\n" +
+                        "Please change your password using the link below:\n" +
+                        changePasswordLink + "\n\n" +
+                        "For security reasons, change your password immediately after login.\n\n" +
+                        "Regards,\n" +
+                        "CyberAlcon Team"
+        );
+
+        mailSender.send(message);
+    }
+
 }
