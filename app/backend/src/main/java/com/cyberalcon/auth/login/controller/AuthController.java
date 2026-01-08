@@ -56,7 +56,9 @@ public class AuthController {
         if (!loginData.isForcePasswordChange()) {
             String token = jwtUtil.generateToken(
                     loginData.getUsername(),
-                    loginData.getRoles()
+                    loginData.getRoles(),
+                    loginData.getUserType(),
+                    loginData.getClientId()
             );
             loginData.setToken(token);
         }

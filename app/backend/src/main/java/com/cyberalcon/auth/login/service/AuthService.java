@@ -9,6 +9,7 @@ import com.cyberalcon.auth.login.entity.UserAccount;
 import com.cyberalcon.exception.BusinessException;
 import com.cyberalcon.exception.LoginFailedException;
 import com.cyberalcon.auth.login.repository.UserAccountRepository;
+import com.cyberalcon.user_management.dto.UserType;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -82,6 +83,17 @@ public class AuthService {
             throw new LoginFailedException("Invalid username or password");
         }
 
+        if (user.getUserType() == UserType.CLIENT) {
+
+            if (user.getClient() == null) {
+                throw new LoginFailedException("Client configuration missing");
+            }
+
+            if (!user.getClient().isActive()) {
+                throw new LoginFailedException("Client is inactive. Please contact administrator.");
+            }
+        }
+
         log.info("Login successful ");
 
         if (user.isFirstLogin()) {
@@ -94,6 +106,8 @@ public class AuthService {
                     user.getEmail(),
                     user.getRoles(),
                     null,          // NO TOKEN
+                    user.getUserType().name(),
+                    user.getClient() != null ? user.getClient().getId() : null,
                     true           // FORCE PASSWORD CHANGE
             );
         }
@@ -119,6 +133,8 @@ public class AuthService {
                 user.getEmail(),
                 user.getRoles(),
                 null,  // token will be added in controller
+                user.getUserType().name(), // IMPORTANT
+                user.getClient() != null ? user.getClient().getId() : null,
                 false
         );
 

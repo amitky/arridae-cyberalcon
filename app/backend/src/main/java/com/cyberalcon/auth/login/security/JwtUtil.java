@@ -23,12 +23,16 @@ public class JwtUtil {
     }
 
     // Generate Token WITHOUT exposing userId
-    public String generateToken(String username, String roles) {
+    public String generateToken(String username, String roles, String userType, Long clientId) {
         return Jwts.builder()
                 .setSubject(username)             // sub claim (standard)
                 .claim("roles", roles)
+                .claim("userType", userType)
+                .claim("clientId", clientId)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + expirationMs))
+                .setExpiration(
+                        new Date(System.currentTimeMillis() + expirationMs)
+                )
                 .signWith(secretKey, SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -50,6 +54,17 @@ public class JwtUtil {
     // Extract Roles
     public String extractRoles(String token) {
         return extractAllClaims(token).get("roles", String.class);
+    }
+
+    // Extract User Type
+    public String extractUserType(String token) {
+        return extractAllClaims(token).get("userType", String.class);
+    }
+
+    // Extract Client ID
+    public Long extractClientId(String token) {
+        Object clientId = extractAllClaims(token).get("clientId");
+        return clientId == null ? null : Long.valueOf(clientId.toString());
     }
 
     // Validate Token

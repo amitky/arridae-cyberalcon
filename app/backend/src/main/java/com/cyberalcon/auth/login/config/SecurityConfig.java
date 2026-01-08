@@ -51,6 +51,9 @@ public class SecurityConfig {
                         // User Management — SUPER ADMIN ONLY
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
 
+                        // Client Management
+                        .requestMatchers("/api/client/**").hasRole("CLIENT_USER")
+
                         //New — require authentication with token only
                         .requestMatchers("/api/health").hasRole("ADMIN")
 
