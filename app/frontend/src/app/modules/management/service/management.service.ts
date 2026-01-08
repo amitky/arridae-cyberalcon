@@ -8,6 +8,7 @@ import { Observable } from 'rxjs';
 })
 export class ManagementService {
 
+
   baseUrl: string = 'http://localhost:8080/api';
 
   constructor(private http: HttpClient) { }
@@ -72,6 +73,10 @@ export class ManagementService {
   }
 
 
-
-
+  resetPassword(userId: number): Observable<any> {
+    return this.http.post(
+      `${this.baseUrl}/password/reset-password/${userId}`,
+      {}
+    );
+  }
 }

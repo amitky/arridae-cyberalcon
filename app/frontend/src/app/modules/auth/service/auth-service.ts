@@ -8,6 +8,7 @@ import { Observable } from 'rxjs';
 export class AuthService {
 
 
+
   baseUrl: String = "http://localhost:8080/api/auth";
 
   constructor(private http: HttpClient) { }
@@ -17,9 +18,10 @@ export class AuthService {
   }
 
   resetPassword(
-    payload: { oldPassword: string; newPassword: string },
-    username: string
+    payload: { oldPassword: string; newPassword: string }
   ): Observable<any> {
+
+    const username = localStorage.getItem('username') || '';
 
     const headers = new HttpHeaders({
       'X-Username': username
@@ -29,6 +31,15 @@ export class AuthService {
       `${this.baseUrl}/change-password`,
       payload,
       { headers }
+    );
+  }
+
+  resetPasswordWithToken(arg0: { token: string | null; oldPassword: string; newPassword: string; }) {
+    const { token, oldPassword, newPassword } = arg0;
+    return this.http.post(
+      `http://localhost:8080/api/password/reset/confirm`,
+      { oldPassword, newPassword, token },
+
     );
   }
 

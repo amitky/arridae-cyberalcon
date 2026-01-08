@@ -1,6 +1,6 @@
 <div class="card" style="padding: 5px;">
     <p-toast />
-    <p-toolbar class="mb-6">
+    <!-- <p-toolbar class="mb-6">
         <ng-template #start>
             <p-button label="Export" icon="pi pi-upload" severity="secondary" (onClick)="exportCSV()" />
         </ng-template>
@@ -9,22 +9,28 @@
             <p-button label="New User" icon="pi pi-plus" class="mx-2" (onClick)="openNew()" />
         </ng-template>
 
-    </p-toolbar>
+    </p-toolbar> -->
 
     <p-table [value]="userResponses" [lazy]="true" (onLazyLoad)="loadUsersLazy($event)" [paginator]="true" [rows]="rows"
         [totalRecords]="totalRecords" [rowHover]="true" dataKey="id"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [showCurrentPageReport]="true"
-        [rowsPerPageOptions]="[7, 9, 12, 18]">
+        [rowsPerPageOptions]="[5, 10, 15, 30, 50]" style="padding: 5px;">
 
         <ng-template #caption>
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                <h5 style="margin: 0;">Manage Users</h5>
+                <!-- <h5 style="margin: 0;">Manage Users</h5> -->
+                <p-button label="New User" icon="pi pi-plus" class="mx-2" (onClick)="openNew()" />
                 <div>
-                    <p-button label="Filter" icon="pi pi-filter" severity="help" class="mx-4"
-                        (onClick)="applyFilter()" />
+
+
+
+
                     <input pInputText type="text" (input)="onSearch($event.target.value)" placeholder="Search Email..."
                         style="padding: 1.2rem; height: 1rem;" />
                     <i class="pi pi-search" style="position: relative; left: -1.5rem;"></i>
+                    <p-button label="Filter" icon="pi pi-filter" severity="help" class="mx-4"
+                        (onClick)="applyFilter()" />
+
                 </div>
             </div>
         </ng-template>
@@ -33,7 +39,7 @@
             <tr>
                 <th style="min-width: 8rem;  max-width: 8rem;">Username</th>
                 <th style="min-width: 12rem; max-width: 12rem;">Email</th>
-                <th style="min-width: 8rem;  max-width: 8rem;">First Name</th>
+                <th style="min-width: 10rem;  max-width: 10rem;">Full Name</th>
                 <th style="min-width: 8rem;  max-width: 8rem;">User Type</th>
                 <th style="min-width: 16rem; max-width: 16rem;">Client Name</th>
                 <th style="min-width: 10rem; max-width: 10rem;">Created On</th>
@@ -56,8 +62,8 @@
                     {{ userResponse.email }}
                 </td>
 
-                <td style="min-width: 8rem;  max-width: 8rem;">
-                    {{ userResponse.firstName }}
+                <td style="min-width: 10rem;  max-width: 10rem;">
+                    {{ userResponse.firstName + ' '+ userResponse.lastName}}
                 </td>
 
                 <td style="min-width: 8rem;  max-width: 8rem;">
@@ -93,7 +99,7 @@
                     </p-button>
                     }
 
-                    <p-button icon="pi pi-key" class="mx-1" [rounded]="true" [outlined]="true"
+                    <p-button icon="bi bi-shield-lock-fill" class="mx-1" [rounded]="true" [outlined]="true"
                         (click)="resetPassword(userResponse)">
                     </p-button>
                 </td>
@@ -107,9 +113,6 @@
     <p-dialog [(visible)]="userDialog" [style]="{ width: '50%' }" header="User Details" [modal]="true">
         <form [formGroup]="newUserForm" class="form-section card p-3 card-border" style="background-color:#f4f3f3;">
 
-            <!-- <h5 class="mb-3 text-center" style="font-weight: bold; font-size: x-large;">
-                ADD USER
-            </h5> -->
 
             <!-- User Type -->
             <div class="mb-3">
@@ -144,7 +147,7 @@
                 newUserForm.get('userType')?.hasError('required')
                 ) {
                 <div class="text-danger mt-1 ms-5">
-                    User type is required
+                    User type is required.
                 </div>
                 }
             </div>
@@ -178,7 +181,7 @@
 
                 @if (newUserForm.controls['username'].touched &&
                 newUserForm.controls['username'].errors?.['required']) {
-                <div class="text-danger">username is required</div>
+                <div class="text-danger">Username is required.</div>
                 }
             </div>
 
@@ -190,12 +193,12 @@
 
                 @if (newUserForm.controls['email'].touched &&
                 newUserForm.controls['email'].errors?.['required']) {
-                <div class="text-danger">Email is required</div>
+                <div class="text-danger">Email is required.</div>
                 }
 
                 @if (newUserForm.controls['email'].touched &&
                 newUserForm.controls['email'].errors?.['pattern']) {
-                <div class="text-danger">Invalid email</div>
+                <div class="text-danger">Invalid email.</div>
                 }
             </div>
 
@@ -206,7 +209,7 @@
 
                 @if (newUserForm.controls['firstName'].touched &&
                 newUserForm.controls['firstName'].errors?.['required']) {
-                <div class="text-danger">first name is required</div>
+                <div class="text-danger">First name is required.</div>
                 }
 
             </div>
@@ -220,65 +223,121 @@
             <!-- Password -->
             <div class="mb-3">
                 <label class="form-label fw-bold">
-                    Enter Password: <span style="color: red;">*</span>
+                    Enter Password: <span class="text-danger">*</span>
                 </label>
 
                 <div class="input-group">
-                    <input type="text" class="form-control" formControlName="password" readonly />
+                    <input type="text" class="form-control" formControlName="password"
+                        [readonly]="isPasswordAutoGenerated === true" (input)="onManualPasswordInput()"
+                        (input)="removeSpacesForNewPassword($event)" />
 
                     <button type="button" class="btn btn-outline-secondary" (click)="copyPassword()"
-                        title="Copy Password">
+                        title="Copy Password" [disabled]="!newUserForm.get('password')?.value">
                         <i class="pi pi-copy"></i>
                     </button>
                 </div>
 
-                <div class="mt-1"></div>
-                <p-button label="generate password" variant="outlined" severity="help" size="small"
-                    (click)="generatePassword()"></p-button>
+                <div class="mt-2 d-flex gap-2">
+                    <p-button label="Generate Password" variant="outlined" severity="help" size="small"
+                        (click)="generatePassword()" [disabled]="isPasswordAutoGenerated === false">
+                    </p-button>
 
+                    <p-button label="Clear" variant="outlined" severity="secondary" size="small"
+                        (click)="clearPassword()">
+                    </p-button>
+                </div>
 
                 @if (
                 newUserForm.controls['password'].touched &&
                 newUserForm.controls['password'].errors?.['required']
                 ) {
-                <div class="text-danger">Password is required</div>
+                <div class="text-danger mt-1">Password is required.</div>
+                }
+
+                @if (newUserForm.controls['password'].errors?.['minlength'] &&
+                newUserForm.controls['password'].errors?.['pattern']) {
+                <small class="text-danger d-block text-start mt-1">
+                    Password must be at least 12 characters and include uppercase, lowercase, number, and special
+                    character.
+                </small>
                 }
             </div>
+
 
 
             <!-- Re-enter Password -->
             <div class="mb-3">
                 <label class="form-label fw-bold">Re-enter Password: <span style="color: red;">*</span></label>
-                <input type="text" class="form-control" formControlName="againpassword" (paste)="disablePaste($event)"
-                    (copy)="disablePaste($event)" (cut)="disablePaste($event)" />
+                <input type="text" class="form-control" formControlName="againpassword" />
+
 
                 @if (newUserForm.controls['againpassword'].touched &&
                 newUserForm.controls['againpassword'].errors?.['required']) {
-                <div class="text-danger">Re-entering password is required</div>
+                <div class="text-danger">Re-entering password is required.</div>
                 }
 
 
                 @if (isPasswordMismatch) {
-                <div class="text-danger">Passwords do not match</div>
+                <div class="text-danger">Passwords do not match.</div>
                 }
             </div>
+
+            <div class="mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="forcePasswordReset"
+                        formControlName="forcePasswordReset" />
+                    <label class="form-check-label fw-bold" for="forcePasswordReset">
+                        Force Reset Password On First Login <span class="text-danger">*</span>
+                    </label>
+                </div>
+
+
+            </div>
+
 
             <div class="d-flex justify-content-end gap-3 mt-3">
                 <button type="button" class="btn btn-secondary px-4" (click)="onClear()">
                     Clear
                 </button>
-
-                <button type="submit" class="btn btn-primary px-5" [disabled]="newUserForm.invalid"
-                    (click)="createUser()">
-                    Create new
-                    <i class="pi pi-plus"></i>
+                <button type="submit" class="btn btn-primary px-5" (click)="onCreateClick()"
+                    [disabled]="newUserForm.invalid">
+                    Create New <i class="pi pi-plus"></i>
                 </button>
+
             </div>
+
+
+
 
 
         </form>
 
     </p-dialog>
+
+    <p-dialog [(visible)]="passwordCopyDialog" header="Confirmation!!!" [modal]="true" [style]="{ width: '25rem' }">
+        <p>Have you copied the password? As later, it will be difficult to retrieve.</p>
+
+        <div class="input-group mt-2">
+            <input type="text" class="form-control" [value]="newUserForm.get('password')?.value" readonly
+                placeholder="Generated password will appear here" />
+
+            <button type="button" class="btn btn-outline-secondary" (click)="copyPassword()" title="Copy Password"
+                [disabled]="!newUserForm.get('password')?.value">
+                <i class="pi pi-copy"></i>
+            </button>
+        </div>
+
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="submit" class="btn btn-primary px-5" (click)="createUser()"
+                (click)="passwordCopyDialog = false">
+                Confirm
+            </button>
+        </div>
+
+    </p-dialog>
+
+
 
     <p-dialog [(visible)]="filterDialog" [style]="{ width: '30%' }" header="Filter Users" [modal]="true">
         <form [formGroup]="filterForm" (ngSubmit)="loadUsersLazy({ first: 0, rows: this.rows })">
