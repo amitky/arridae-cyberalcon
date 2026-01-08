@@ -7,6 +7,7 @@ import com.cyberalcon.exception.BusinessException;
 import com.cyberalcon.exception.ResourceNotFoundException;
 import com.cyberalcon.auth.login.repository.UserAccountRepository;
 import com.cyberalcon.auth.login.service.PasswordService;
+import com.cyberalcon.resetpassword.service.EmailService;
 import com.cyberalcon.resetpassword.service.PasswordResetService;
 import com.cyberalcon.user_management.dto.*;
 import com.cyberalcon.user_management.service.UserManagementService;
@@ -28,7 +29,7 @@ public class UserManagementServiceImpl implements UserManagementService {
 
     private final PasswordService passwordService;
 
-    private final PasswordResetService passwordResetService;
+    private final EmailService emailService;
 
     @Override
     public PagedResponse<UserListResponse> getAllUsers(
@@ -115,7 +116,7 @@ public class UserManagementServiceImpl implements UserManagementService {
 
         // Create entity
         UserAccount user = new UserAccount();
-        user.setFirstLogin(request.getForcePasswordReset());
+        user.setFirstLogin(Boolean.TRUE.equals(request.getForcePasswordReset()));
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
         user.setFirstName(request.getFirstName());
@@ -133,9 +134,21 @@ public class UserManagementServiceImpl implements UserManagementService {
         log.info("User created successfully with userId={}", user.getId());
 
         if (Boolean.TRUE.equals(request.getForcePasswordReset())) {
-            log.info("Force password reset enabled. Sending reset email to user={}", user.getUsername());
-            passwordResetService.initiatePasswordReset(user.getId());
+
+            log.info("Force password change enabled, sending credentials email to user={}", user.getUsername());
+
+            String frontendChangePasswordUrl =
+                    "https://frontend-url/change-password"; // config later
+
+            emailService.sendNewUserCredentialsEmail(
+                    user.getEmail(),
+                    user.getFirstName(),
+                    user.getUsername(),
+                    request.getPassword(),
+                    frontendChangePasswordUrl
+            );
         }
+
 
         return new CreateUserResponse(
                 user.getId(),
