@@ -284,8 +284,9 @@
 
             <div class="mb-3">
                 <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="forceReset" formControlName="forceReset" />
-                    <label class="form-check-label fw-bold" for="forceReset">
+                    <input class="form-check-input" type="checkbox" id="forcePasswordReset"
+                        formControlName="forcePasswordReset" />
+                    <label class="form-check-label fw-bold" for="forcePasswordReset">
                         Force Reset Password On First Login <span class="text-danger">*</span>
                     </label>
                 </div>
@@ -298,10 +299,11 @@
                 <button type="button" class="btn btn-secondary px-4" (click)="onClear()">
                     Clear
                 </button>
-                <button type="submit" class="btn btn-primary px-5" (click)="passwordCopyDialog = true"
+                <button type="submit" class="btn btn-primary px-5" (click)="onCreateClick()"
                     [disabled]="newUserForm.invalid">
                     Create New <i class="pi pi-plus"></i>
                 </button>
+
             </div>
 
 

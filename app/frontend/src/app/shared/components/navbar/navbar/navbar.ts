@@ -1,0 +1,41 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Component } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from "@angular/router";
+
+@Component({
+  selector: 'app-navbar',
+  imports: [RouterLinkActive, RouterLink],
+  templateUrl: './navbar.html',
+  styleUrl: './navbar.scss',
+})
+export class Navbar {
+
+  baseUrl: string = 'http://localhost:8080/api';
+
+  constructor(private router: Router, private http: HttpClient) { }
+
+  logout(): void {
+    const token = localStorage.getItem('jwtToken');
+
+    const headers = new HttpHeaders({
+      Authorization: token ? `Bearer ${token}` : ''
+    });
+
+    this.http.post(`${this.baseUrl}/auth/logout`, {}, { headers }).subscribe({
+      next: (res: any) => {
+        localStorage.clear();
+        sessionStorage.clear();
+        this.router.navigate(['/login']);
+      },
+      error: (err: any) => {
+        console.error('Logout failed:', err);
+        localStorage.clear();
+        sessionStorage.clear();
+        this.router.navigate(['/login']);
+      }
+    });
+  }
+
+
+
+}

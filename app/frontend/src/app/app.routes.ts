@@ -5,6 +5,8 @@ import { authGuard } from './core/guards/authguard/auth-guard';
 import { Register } from './modules/auth/register/register';
 import { Unauthorized } from './shared/components/unauthorized/unauthorized';
 import { ResetPasswordComponent } from './modules/auth/reset-password/reset-password/reset-password';
+import { Layout } from './shared/components/layout/layout/layout';
+import { ClientManagement } from './modules/management/client-management/client-management/client-management';
 
 export const routes: Routes = [
     {
@@ -17,9 +19,25 @@ export const routes: Routes = [
         component: Login
     },
     {
-        path: 'user-management',
-        component: UserManagement,
-        canActivate: [authGuard]
+        path: 'layout',
+        component: Layout,
+        children: [
+            {
+                path: '',
+                redirectTo: 'user-management',
+                pathMatch: 'full'
+            },
+            {
+                path: 'user-management',
+                component: UserManagement,
+                canActivate: [authGuard]
+            },
+            {
+                path: 'client-management',
+                component: ClientManagement,
+                // canActivate: [authGuard]
+            }
+        ],
     },
     {
         path: 'reset-password',

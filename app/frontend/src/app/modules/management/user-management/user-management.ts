@@ -6,6 +6,7 @@ import { UserService } from '../../../DummyJsons/user-service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ManagementService } from '../service/management.service';
 import { merge } from 'rxjs';
+import { Router } from '@angular/router';
 
 export interface NewUser {
   username?: string;
@@ -17,7 +18,7 @@ export interface NewUser {
   userType?: string;
   clientId?: number | null;
   active?: boolean;
-  forceReset?: boolean;
+  forcePasswordReset?: boolean;
 }
 
 export interface UserResponse {
@@ -109,7 +110,7 @@ export class UserManagement implements OnInit {
     clientId: new FormControl(null),
     clientName: new FormControl(''),
     active: new FormControl(true),
-    forceReset: new FormControl(false),
+    forcePasswordReset: new FormControl(false),
   });
 
   filterForm = new FormGroup({
@@ -125,7 +126,8 @@ export class UserManagement implements OnInit {
     private managementService: ManagementService,
     private messageService: MessageService,
     private confirmationService: ConfirmationService,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef,
+    private router: Router
   ) { }
 
   exportCSV(): void {
@@ -427,6 +429,19 @@ export class UserManagement implements OnInit {
     }
   }
 
+  onCreateClick() {
+    if (this.newUserForm.get('forcePasswordReset')?.value === null) {
+      this.newUserForm.get('forcePasswordReset')?.setValue(false);
+    }
+    const forceReset = this.newUserForm.get('forcePasswordReset')?.value;
+    if (forceReset) {
+      this.createUser();
+    } else {
+      this.passwordCopyDialog = true;
+    }
+  }
+
+
   createUser() {
     this.submitted = true;
     if (this.newUserForm.invalid) {
@@ -586,5 +601,6 @@ export class UserManagement implements OnInit {
     this.filterDialog = false;
     this.loadUsersLazy({ first: 0, rows: this.rows });
   }
+
 
 }
