@@ -1,5 +1,6 @@
 package com.cyberalcon.client_management.controller;
 
+import com.cyberalcon.client_management.dto.ClientSubscriptionResponse;
 import com.cyberalcon.client_management.dto.SubSubscriptionDto;
 import com.cyberalcon.client_management.service.ClientSubscriptionService;
 import com.cyberalcon.common.ApiResponse;
@@ -7,36 +8,40 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/api/client/subscriptions")
+@RequestMapping("/api/client")
 @RequiredArgsConstructor
 @Slf4j
 public class ClientSubscriptionController {
 
     private final ClientSubscriptionService clientSubscriptionService;
 
-    @GetMapping("/{subscriptionCode}/sub-subscriptions")
-    public ResponseEntity<ApiResponse<List<SubSubscriptionDto>>> getSubSubscriptions(
-            @PathVariable String subscriptionCode,
-            Authentication authentication) {
+    @GetMapping("/subscriptions")
+    public ResponseEntity<ApiResponse<List<ClientSubscriptionResponse>>> getSubscriptions() {
 
-        String username = authentication.getName();
-        log.info("Sub-subscription fetch for user={}, subscription={}",
-                username, subscriptionCode);
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        Map<?, ?> details = (Map<?, ?>) auth.getDetails();
+        Long clientId = (Long) details.get("clientId");
 
-        List<SubSubscriptionDto> subSubscriptions =
-                clientSubscriptionService.getSubSubscriptions(username, subscriptionCode);
+        List<ClientSubscriptionResponse> clientSubscriptions = clientSubscriptionService.getClientSubscriptions(clientId);
 
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Sub-subscriptions fetched successfully", subSubscriptions)
+                new ApiResponse<>(
+                        true,
+                        "Client subscriptions fetched",
+                        clientSubscriptions
+                )
         );
+
     }
 }
 

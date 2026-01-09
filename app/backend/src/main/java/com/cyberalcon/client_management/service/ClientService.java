@@ -11,6 +11,4 @@ public interface ClientService {
 
     List<ClientResponse> getAllClients();
 
-    List<ClientSubscriptionResponse> getClientSubscriptions(Long clientId);
-
 }

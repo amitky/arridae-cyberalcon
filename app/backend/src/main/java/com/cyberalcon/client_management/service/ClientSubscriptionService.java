@@ -1,13 +1,10 @@
 package com.cyberalcon.client_management.service;
 
-import com.cyberalcon.client_management.dto.SubSubscriptionDto;
+import com.cyberalcon.client_management.dto.ClientSubscriptionResponse;
 
 import java.util.List;
 
 public interface ClientSubscriptionService {
 
-    List<SubSubscriptionDto> getSubSubscriptions(
-            String username,
-            String subscriptionCode
-    );
+    List<ClientSubscriptionResponse> getClientSubscriptions(Long clientId);
 }

@@ -21,29 +21,12 @@ public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository clientRepository;
 
-    private final ClientSubscriptionRepository clientSubscriptionRepository;
-
     @Override
     public List<ClientResponse> getAllClients() {
 
         log.info("Fetching all active clients (dropdown)");
 
         return clientRepository.findAllActiveClients();
-    }
-
-    @Override
-    public List<ClientSubscriptionResponse> getClientSubscriptions(Long clientId) {
-
-        log.info("Fetching subscriptions for clientId={}", clientId);
-
-        List<ClientSubscriptionResponse> subscriptions =
-                clientSubscriptionRepository.findSubscriptionsByClientId(clientId);
-
-        if (subscriptions.isEmpty()) {
-            log.warn("No subscriptions assigned for clientId={}", clientId);
-        }
-
-        return subscriptions;
     }
 
 }
