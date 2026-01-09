@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class SubSubscriptionDto {
+public class SubSubscriptionRequest {
 
     private String subSubscriptionCode;   // SEM, FIM, PCI_DSS, etc.
     private String subSubscriptionName;

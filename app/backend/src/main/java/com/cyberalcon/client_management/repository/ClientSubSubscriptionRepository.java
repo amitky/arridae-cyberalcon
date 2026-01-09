@@ -1,0 +1,39 @@
+package com.cyberalcon.client_management.repository;
+
+import com.cyberalcon.client_management.dto.SubSubscriptionResponse;
+import com.cyberalcon.client_management.entity.ClientSubSubscriptionLink;
+import com.cyberalcon.client_management.entity.ClientSubSubscriptionLinkId;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface ClientSubSubscriptionRepository extends Repository<ClientSubSubscriptionLink, ClientSubSubscriptionLinkId> {
+
+    @Query("""
+        SELECT new com.cyberalcon.client_management.dto.SubSubscriptionResponse(
+            ss.id,
+            ss.code,
+            ss.name,
+            COALESCE(css.externalAppUrl, ss.externalAppUrl)
+        )
+        FROM SubSubscription ss
+        JOIN SubscriptionSubModule ssm
+            ON ssm.subModuleId = ss.id
+        JOIN Subscription s
+            ON s.id = ssm.subscriptionId
+        JOIN ClientSubscription cs
+            ON cs.subscriptionId = s.id
+        JOIN ClientSubSubscriptionLink css
+            ON css.subModuleId = ss.id
+        WHERE cs.clientId = :clientId
+          AND css.clientId = :clientId
+          AND s.code = :subscriptionCode
+        ORDER BY ss.name
+    """)
+    List<SubSubscriptionResponse> findClientSubSubscriptions(
+            @Param("clientId") Long clientId,
+            @Param("subscriptionCode") String subscriptionCode
+    );
+}

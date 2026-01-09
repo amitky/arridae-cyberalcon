@@ -1,16 +1,13 @@
 package com.cyberalcon.client_management.controller;
 
 import com.cyberalcon.client_management.dto.ClientSubscriptionResponse;
-import com.cyberalcon.client_management.dto.SubSubscriptionDto;
 import com.cyberalcon.client_management.service.ClientSubscriptionService;
 import com.cyberalcon.common.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
