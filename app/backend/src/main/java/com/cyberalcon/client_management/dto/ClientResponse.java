@@ -11,7 +11,7 @@ public class ClientResponse {
 
     private Long id;
     private String clientName;
-    private String clientType;
+    private String email;
     private boolean active;
     private LocalDateTime createdAt;
 }

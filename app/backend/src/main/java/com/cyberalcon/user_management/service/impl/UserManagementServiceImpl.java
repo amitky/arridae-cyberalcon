@@ -101,7 +101,7 @@ public class UserManagementServiceImpl implements UserManagementService {
                         log.warn("Invalid clientId provided: {}", request.getClientId());
                         return new BusinessException("Invalid client selected");
                     });
-            log.info("Client validated successfully: {}", client.getClientName());
+           log.info("Client validated successfully: {}", client.getName());
         }
 
         if (request.getUserType() == UserType.INTERNAL && request.getClientId() != null) {
@@ -157,7 +157,7 @@ public class UserManagementServiceImpl implements UserManagementService {
                 user.getLastName(),
                 user.getEmail(),
                 user.getUserType(),
-                client != null ? client.getClientName() : null,
+                client != null ? client.getName() : null,
                 user.isActive(),
                 user.getCreatedAt(),
                 user.getCreatedBy()
@@ -207,7 +207,7 @@ public class UserManagementServiceImpl implements UserManagementService {
                 user.getFirstName(),
                 user.getLastName(),
                 user.getUserType(),
-                client != null ? client.getClientName() : null,
+                client != null ? client.getName() : null,
                 user.isActive(),
                 user.getCreatedAt()
         );

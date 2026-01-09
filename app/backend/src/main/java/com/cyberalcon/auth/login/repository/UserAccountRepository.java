@@ -29,7 +29,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
         u.userType,
         CASE 
             WHEN u.userType = com.cyberalcon.user_management.dto.UserType.CLIENT
-            THEN c.clientName
+            THEN c.name
             ELSE NULL
         END,
         u.active,

@@ -1,7 +1,9 @@
 package com.cyberalcon.client_management.service.impl;
 
 import com.cyberalcon.client_management.dto.ClientResponse;
+import com.cyberalcon.client_management.dto.ClientSubscriptionResponse;
 import com.cyberalcon.client_management.repository.ClientRepository;
+import com.cyberalcon.client_management.repository.ClientSubscriptionRepository;
 import com.cyberalcon.client_management.service.ClientService;
 import com.cyberalcon.user_management.dto.PagedResponse;
 import lombok.RequiredArgsConstructor;
@@ -19,33 +21,7 @@ public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository clientRepository;
 
-    @Override
-    public PagedResponse<ClientResponse> getAllClients(
-            String name,
-            String type,
-            int page,
-            int size
-    ) {
-        log.info("Searching clients | name={}, type={}, page={}, size={}",
-                name, type, page, size);
-
-        PageRequest pageable = PageRequest.of(page, size);
-        Page<ClientResponse> result =
-                clientRepository.searchClients(name, type, pageable);
-
-        if (page >= result.getTotalPages() && result.getTotalPages() > 0) {
-            throw new IllegalArgumentException("Invalid page number");
-        }
-
-        return new PagedResponse<>(
-                result.getContent(),
-                result.getNumber(),
-                result.getSize(),
-                result.getTotalElements(),
-                result.getTotalPages(),
-                result.isLast()
-        );
-    }
+    private final ClientSubscriptionRepository clientSubscriptionRepository;
 
     @Override
     public List<ClientResponse> getAllClients() {
@@ -55,5 +31,19 @@ public class ClientServiceImpl implements ClientService {
         return clientRepository.findAllActiveClients();
     }
 
+    @Override
+    public List<ClientSubscriptionResponse> getClientSubscriptions(Long clientId) {
+
+        log.info("Fetching subscriptions for clientId={}", clientId);
+
+        List<ClientSubscriptionResponse> subscriptions =
+                clientSubscriptionRepository.findSubscriptionsByClientId(clientId);
+
+        if (subscriptions.isEmpty()) {
+            log.warn("No subscriptions assigned for clientId={}", clientId);
+        }
+
+        return subscriptions;
+    }
 
 }
