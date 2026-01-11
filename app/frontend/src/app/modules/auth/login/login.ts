@@ -68,6 +68,9 @@ export class Login implements OnInit {
           }
           if (forcePasswordChange)
             this.router.navigate(['/reset-password']);
+
+          if (localStorage.getItem('user_role') === 'CLIENT')
+            this.router.navigate(['/layout/client-management']);
           else
             this.router.navigate(['/home']);
         });

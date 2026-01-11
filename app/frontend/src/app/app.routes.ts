@@ -30,12 +30,14 @@ export const routes: Routes = [
             {
                 path: 'user-management',
                 component: UserManagement,
-                canActivate: [authGuard]
+                canActivate: [authGuard],
+                data: { role: 'ADMIN' }
             },
             {
                 path: 'client-management',
                 component: ClientManagement,
-                // canActivate: [authGuard]
+                canActivate: [authGuard],
+                data: { role: 'CLIENT' }
             }
         ],
     },

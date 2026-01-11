@@ -13,19 +13,23 @@
 
             <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-3">
 
+                @if(isAdmin()){
                 <li class="nav-item">
                     <a class="nav-link fs-5 text-white" style="padding: 10px 20px;" routerLink="/layout/user-management"
                         routerLinkActive="active">
                         User Management
                     </a>
                 </li>
+                }
 
+                @if(isClient()){
                 <li class="nav-item">
                     <a class="nav-link fs-5 text-white" style="padding: 10px 20px;"
                         routerLink="/layout/client-management" routerLinkActive="active">
                         Client Management
                     </a>
                 </li>
+                }
 
             </ul>
 

@@ -6,9 +6,16 @@ export const authGuard: CanActivateFn = (route, state) => {
 
   const userRole = localStorage.getItem('user_role');
 
-  if (userRole === 'ADMIN') {
+  const expectedRole = route.data?.['role'] as string;
+
+  if (expectedRole === 'ADMIN' && userRole === 'ADMIN') {
     return true;
   }
+
+  if (expectedRole === 'CLIENT' && userRole === 'CLIENT') {
+    return true;
+  }
+
   if (userRole === 'USER') {
     router.navigate(['/unauthorized']);
     return false;
