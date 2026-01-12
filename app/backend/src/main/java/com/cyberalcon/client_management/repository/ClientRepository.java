@@ -42,6 +42,12 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
             @Param("name") String name,
             Pageable pageable
     );
+
+    boolean existsByName(String name);
+
+    boolean existsByEmail(String email);
+
+
 }
 
 
