@@ -1,9 +1,7 @@
 package com.cyberalcon.client_management.service.impl;
 
 import com.cyberalcon.client_management.dto.ClientResponse;
-import com.cyberalcon.client_management.dto.ClientSubscriptionResponse;
 import com.cyberalcon.client_management.repository.ClientRepository;
-import com.cyberalcon.client_management.repository.ClientSubscriptionRepository;
 import com.cyberalcon.client_management.service.ClientService;
 import com.cyberalcon.user_management.dto.PagedResponse;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +25,33 @@ public class ClientServiceImpl implements ClientService {
         log.info("Fetching all active clients (dropdown)");
 
         return clientRepository.findAllActiveClients();
+    }
+
+    @Override
+    public PagedResponse<ClientResponse> getAllClients(
+            String name,
+            int page,
+            int size
+    ) {
+        log.info("Searching clients | name={}, page={}, size={}",
+                name, page, size);
+
+        PageRequest pageable = PageRequest.of(page, size);
+        Page<ClientResponse> result =
+                clientRepository.searchClients(name, pageable);
+
+        if (page >= result.getTotalPages() && result.getTotalPages() > 0) {
+            throw new IllegalArgumentException("Invalid page number");
+        }
+
+        return new PagedResponse<>(
+                result.getContent(),
+                result.getNumber(),
+                result.getSize(),
+                result.getTotalElements(),
+                result.getTotalPages(),
+                result.isLast()
+        );
     }
 
 }

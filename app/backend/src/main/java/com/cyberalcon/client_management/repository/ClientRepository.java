@@ -12,14 +12,6 @@ import java.util.Optional;
 
 public interface ClientRepository extends JpaRepository<Client, Long> {
 
-    Optional<Client> findByEmail(String email);
-
-    Optional<Client> findByUuid(String uuid);
-
-    boolean existsByName(String name);
-
-    boolean existsByEmail(String email);
-
     @Query("""
     SELECT new com.cyberalcon.client_management.dto.ClientResponse(
         c.id,
@@ -33,6 +25,23 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
     ORDER BY c.name ASC
 """)
     List<ClientResponse> findAllActiveClients();
+
+    @Query("""
+        SELECT new com.cyberalcon.client_management.dto.ClientResponse(
+            c.id,
+            c.name,
+            c.email,
+            c.enable,
+            c.createdAt
+        )
+        FROM Client c
+        WHERE (:name IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')))
+        ORDER BY c.createdAt DESC
+    """)
+    Page<ClientResponse> searchClients(
+            @Param("name") String name,
+            Pageable pageable
+    );
 }
 
 

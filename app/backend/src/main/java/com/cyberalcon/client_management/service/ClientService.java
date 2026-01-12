@@ -11,4 +11,6 @@ public interface ClientService {
 
     List<ClientResponse> getAllClients();
 
+    PagedResponse<ClientResponse> getAllClients(String name, int page, int size);
+
 }

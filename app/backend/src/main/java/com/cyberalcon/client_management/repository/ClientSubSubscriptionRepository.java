@@ -16,6 +16,7 @@ public interface ClientSubSubscriptionRepository extends Repository<ClientSubSub
             ss.id,
             ss.code,
             ss.name,
+            ss.icon,
             COALESCE(css.externalAppUrl, ss.externalAppUrl)
         )
         FROM SubSubscription ss
@@ -35,5 +36,27 @@ public interface ClientSubSubscriptionRepository extends Repository<ClientSubSub
     List<SubSubscriptionResponse> findClientSubSubscriptions(
             @Param("clientId") Long clientId,
             @Param("subscriptionCode") String subscriptionCode
+    );
+
+    @Query("""
+        SELECT new com.cyberalcon.client_management.dto.SubSubscriptionResponse(
+            ss.id,
+            ss.code,
+            ss.name,
+            ss.icon,
+            COALESCE(css.externalAppUrl, ss.externalAppUrl)
+        )
+        FROM SubSubscription ss
+        JOIN SubscriptionSubModule ssm
+            ON ssm.subModuleId = ss.id
+        LEFT JOIN ClientSubSubscriptionLink css
+            ON css.subModuleId = ss.id
+           AND css.clientId = :clientId
+        WHERE ssm.subscriptionId = :subscriptionId
+        ORDER BY ss.name
+    """)
+    List<SubSubscriptionResponse> findSubSubscriptions(
+            @Param("clientId") Long clientId,
+            @Param("subscriptionId") Long subscriptionId
     );
 }
