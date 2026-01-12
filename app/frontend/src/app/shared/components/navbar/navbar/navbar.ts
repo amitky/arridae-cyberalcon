@@ -10,9 +10,17 @@ import { Router, RouterLink, RouterLinkActive } from "@angular/router";
 })
 export class Navbar {
 
+
   baseUrl: string = 'http://localhost:8080/api';
 
   constructor(private router: Router, private http: HttpClient) { }
+
+  isClient(): boolean {
+    return localStorage.getItem('user_role') === 'CLIENT';
+  }
+  isAdmin(): boolean {
+    return localStorage.getItem('user_role') === 'ADMIN';
+  }
 
   logout(): void {
     const token = localStorage.getItem('jwtToken');
