@@ -1,6 +1,7 @@
 package com.cyberalcon.client_management.controller;
 
 import com.cyberalcon.client_management.dto.SubSubscriptionResponse;
+import com.cyberalcon.client_management.dto.SubSubscriptionUrlResponse;
 import com.cyberalcon.client_management.service.ClientSubSubscriptionService;
 import com.cyberalcon.common.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +15,7 @@ import java.util.Map;
 
 @Slf4j
 @RestController
-@RequestMapping("/api/client/subscriptions")
+@RequestMapping("/api/client/sub-subscriptions")
 @RequiredArgsConstructor
 public class ClientSubSubscriptionController {
 
@@ -34,6 +35,20 @@ public class ClientSubSubscriptionController {
 
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Sub-subscriptions fetched successfully", data)
+        );
+    }
+
+    @GetMapping("/external-url/{id}")
+    public ResponseEntity<ApiResponse<SubSubscriptionUrlResponse>> getExternalUrl(
+            @PathVariable Long id) {
+
+        log.info("GET /api/client/sub-subscriptions/{}/external-url", id);
+
+        SubSubscriptionUrlResponse response =
+                service.getExternalUrl(id);
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "External URL fetched", response)
         );
     }
 }
