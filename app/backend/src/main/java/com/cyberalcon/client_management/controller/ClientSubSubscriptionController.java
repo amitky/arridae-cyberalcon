@@ -1,9 +1,11 @@
 package com.cyberalcon.client_management.controller;
 
 import com.cyberalcon.client_management.dto.SubSubscriptionResponse;
+import com.cyberalcon.client_management.dto.SubSubscriptionUrlRequest;
 import com.cyberalcon.client_management.dto.SubSubscriptionUrlResponse;
 import com.cyberalcon.client_management.service.ClientSubSubscriptionService;
 import com.cyberalcon.common.ApiResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -38,17 +40,14 @@ public class ClientSubSubscriptionController {
         );
     }
 
-    @GetMapping("/external-url/{id}")
-    public ResponseEntity<ApiResponse<SubSubscriptionUrlResponse>> getExternalUrl(
-            @PathVariable Long id) {
+    @PostMapping("/external-url")
+    public ResponseEntity<ApiResponse<SubSubscriptionUrlResponse>> resolveUrl(
+            @Valid @RequestBody SubSubscriptionUrlRequest request) {
 
-        log.info("GET /api/client/sub-subscriptions/{}/external-url", id);
-
-        SubSubscriptionUrlResponse response =
-                service.getExternalUrl(id);
+        SubSubscriptionUrlResponse externalUrl = service.getExternalUrl(request);
 
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "External URL fetched", response)
+                new ApiResponse<>(true, "External URL fetched", externalUrl)
         );
     }
 }

@@ -1,8 +1,9 @@
 package com.cyberalcon.client_management.service.impl;
 
+
 import com.cyberalcon.client_management.dto.SubSubscriptionResponse;
+import com.cyberalcon.client_management.dto.SubSubscriptionUrlRequest;
 import com.cyberalcon.client_management.dto.SubSubscriptionUrlResponse;
-import com.cyberalcon.client_management.entity.SubSubscription;
 import com.cyberalcon.client_management.repository.ClientSubSubscriptionRepository;
 import com.cyberalcon.client_management.repository.SubSubscriptionRepository;
 import com.cyberalcon.client_management.service.ClientSubSubscriptionService;
@@ -47,26 +48,29 @@ public class ClientSubSubscriptionServiceImpl implements ClientSubSubscriptionSe
     }
 
     @Override
-    public SubSubscriptionUrlResponse getExternalUrl(Long subSubscriptionId) {
+    public SubSubscriptionUrlResponse getExternalUrl(SubSubscriptionUrlRequest request) {
 
-        log.info("Fetching external URL for subSubscriptionId={}", subSubscriptionId);
-
-        SubSubscription subSubscription = subSubscriptionRepository
-                .findById(subSubscriptionId)
-                .orElseThrow(() -> {
-                    log.warn("Sub-subscription not found: id={}", subSubscriptionId);
-                    return new BusinessException("Sub-subscription not found");
-                });
-
-        log.debug(
-                "Sub-subscription resolved | id={} | url={}",
-                subSubscription.getId(),
-                subSubscription.getExternalAppUrl()
+        log.info(
+                "Resolving sub-subscription URL | subscriptionCode={}, subSubscriptionCode={}, subSubscriptionId={}",
+                request.getSubscriptionCode(),
+                request.getSubSubscriptionCode(),
+                request.getSubSubscriptionId()
         );
 
+        String url = subSubscriptionRepository.externalUrl(
+                request.getSubscriptionCode(),
+                request.getSubSubscriptionCode(),
+                request.getSubSubscriptionId()
+        ).orElseThrow(() -> {
+            log.warn("Sub-subscription mapping not found");
+            return new BusinessException("Invalid subscription or sub-subscription mapping");
+        });
+
         return new SubSubscriptionUrlResponse(
-                subSubscription.getId(),
-                subSubscription.getExternalAppUrl()
+                request.getSubSubscriptionId(),
+                request.getSubscriptionCode(),
+                request.getSubSubscriptionCode(),
+                url
         );
     }
 }

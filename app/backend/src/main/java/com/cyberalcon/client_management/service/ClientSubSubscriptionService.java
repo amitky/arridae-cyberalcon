@@ -1,6 +1,8 @@
 package com.cyberalcon.client_management.service;
 
+
 import com.cyberalcon.client_management.dto.SubSubscriptionResponse;
+import com.cyberalcon.client_management.dto.SubSubscriptionUrlRequest;
 import com.cyberalcon.client_management.dto.SubSubscriptionUrlResponse;
 
 import java.util.List;
@@ -12,5 +14,5 @@ public interface ClientSubSubscriptionService {
             String subscriptionCode
     );
 
-    SubSubscriptionUrlResponse getExternalUrl(Long subSubscriptionId);
+    SubSubscriptionUrlResponse getExternalUrl(SubSubscriptionUrlRequest request);
 }
