@@ -89,7 +89,7 @@ public class AuthService {
                 throw new LoginFailedException("Client configuration missing");
             }
 
-            if (!user.getClient().getEnable()) {
+            if (!user.getClient().isEnable()) {
                 throw new LoginFailedException("Client is inactive. Please contact administrator.");
             }
         }

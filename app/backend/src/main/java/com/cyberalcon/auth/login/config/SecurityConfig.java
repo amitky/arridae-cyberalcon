@@ -45,17 +45,19 @@ public class SecurityConfig {
                                 "/api/auth/logout",
                                 "/api/auth/change-password",
                                 "/swagger-ui.html",
-                                "/v3/api-docs/**"
+                                "/v3/api-docs/**",
+                                "/api/health"
                         ).permitAll()
 
                         // User Management — SUPER ADMIN ONLY
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
 
                         // Client Management
-                        .requestMatchers("/api/client/**").hasRole("CLIENT_USER")
+                        .requestMatchers("/api/clients/**").hasRole("ADMIN")
 
-                        //New — require authentication with token only
-                        .requestMatchers("/api/health").hasRole("ADMIN")
+                        // Client Subscription Dashboard — CLIENT USER ONLY
+                        .requestMatchers("/api/client/subscription/**").hasRole("CLIENT_USER")
+                        .requestMatchers("/api/client/sub-subscriptions/**").hasRole("CLIENT_USER")
 
                         .anyRequest().authenticated()
                 )

@@ -1,6 +1,6 @@
 package com.cyberalcon.user_management.service;
 
-import com.cyberalcon.client_management.repository.ClientRepository;
+import com.cyberalcon.client_management.clinet_module.repository.ClientRepository;
 import com.cyberalcon.auth.login.entity.UserAccount;
 import com.cyberalcon.exception.BusinessException;
 import com.cyberalcon.auth.login.repository.UserAccountRepository;

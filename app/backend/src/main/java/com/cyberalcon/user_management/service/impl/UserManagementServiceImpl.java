@@ -1,14 +1,13 @@
 package com.cyberalcon.user_management.service.impl;
 
-import com.cyberalcon.client_management.repository.ClientRepository;
-import com.cyberalcon.client_management.entity.Client;
+import com.cyberalcon.client_management.clinet_module.repository.ClientRepository;
+import com.cyberalcon.client_management.clinet_module.entity.Client;
 import com.cyberalcon.auth.login.entity.UserAccount;
 import com.cyberalcon.exception.BusinessException;
 import com.cyberalcon.exception.ResourceNotFoundException;
 import com.cyberalcon.auth.login.repository.UserAccountRepository;
 import com.cyberalcon.auth.login.service.PasswordService;
 import com.cyberalcon.resetpassword.service.EmailService;
-import com.cyberalcon.resetpassword.service.PasswordResetService;
 import com.cyberalcon.user_management.dto.*;
 import com.cyberalcon.user_management.service.UserManagementService;
 import jakarta.transaction.Transactional;
