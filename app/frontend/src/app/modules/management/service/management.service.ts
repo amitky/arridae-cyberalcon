@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { UserResponse } from '../user-management/user-management';
 import { Observable } from 'rxjs';
+import { ApiResponse, ClientSubscriptionResponse } from '../client-management/subscription/subscription/subscription';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +11,10 @@ export class ManagementService {
 
   baseUrl: string = 'http://localhost:8080/api';
 
-  constructor(private http: HttpClient) { }
+
+  constructor(private http: HttpClient) {
+
+  }
 
   getAllUsers(
     page: number,
@@ -79,4 +82,31 @@ export class ManagementService {
       {}
     );
   }
+
+  getClientSubscriptions(): Observable<ApiResponse<ClientSubscriptionResponse[]>> {
+    return this.http.get<ApiResponse<ClientSubscriptionResponse[]>>(
+      `${this.baseUrl}/client/dashboard`
+    );
+  }
+
+
+  fetchExternalUrl(
+    subSubscriptionId: number,
+    subscriptionCode: string,
+    subSubscriptionCode: string
+  ): Observable<any> {
+
+    const payload = {
+      subSubscriptionId,
+      subscriptionCode,
+      subSubscriptionCode
+    };
+
+    return this.http.post<any>(
+      `${this.baseUrl}/client/sub-subscriptions/external-url`,
+      payload
+    );
+  }
+
+
 }

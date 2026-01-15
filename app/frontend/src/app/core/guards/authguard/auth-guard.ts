@@ -12,15 +12,15 @@ export const authGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  if (expectedRole === 'CLIENT' && userRole === 'CLIENT') {
+  if (expectedRole === 'CLIENT_USER' && userRole === 'CLIENT_USER') {
     return true;
   }
 
   if (userRole === 'USER') {
-    router.navigate(['/unauthorized']);
+    router.navigate(['/layout/unauthorized']);
     return false;
   }
 
-  router.navigate(['/unauthorized']);
+  router.navigate(['/layout/unauthorized']);
   return false;
 };

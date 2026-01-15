@@ -1,0 +1,42 @@
+.center-div{
+    display:flex;
+  justify-content:center; /* horizontal */
+  align-items:center;     /* vertical */
+}
+.sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 28px;   /* small vertical, larger horizontal */
+  padding: 12px 20px;
+}
+
+.sub-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #ff3d00;
+  font-weight: 500;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+.sub-item:hover {
+  background: #fff3ef;
+  border-radius: 6px;
+}
+
+.sub-icon {
+  background: #e6f4ea;
+  padding: 6px;
+  border-radius: 50%;
+  font-size: 16px;
+}
+
+.sub-text {
+  font-size: 14px;
+}
+

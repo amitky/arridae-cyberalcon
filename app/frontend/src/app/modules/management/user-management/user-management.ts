@@ -2,7 +2,6 @@ import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { NgImportsModule } from '../../../ngimports';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Table } from 'primeng/table';
-import { UserService } from '../../../DummyJsons/user-service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ManagementService } from '../service/management.service';
 import { merge } from 'rxjs';
@@ -56,7 +55,7 @@ interface ExportColumn {
 @Component({
   selector: 'app-user-management',
   imports: [NgImportsModule],
-  providers: [MessageService, ConfirmationService, UserService],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './user-management.html',
   styleUrl: './user-management.scss',
 })

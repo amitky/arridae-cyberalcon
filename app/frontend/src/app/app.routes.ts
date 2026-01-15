@@ -7,6 +7,8 @@ import { Unauthorized } from './shared/components/unauthorized/unauthorized';
 import { ResetPasswordComponent } from './modules/auth/reset-password/reset-password/reset-password';
 import { Layout } from './shared/components/layout/layout/layout';
 import { ClientManagement } from './modules/management/client-management/client-management/client-management';
+import { SubSubscription } from './modules/management/client-management/sub-subscription/sub-subscription/sub-subscription';
+import { Subscription } from './modules/management/client-management/subscription/subscription/subscription';
 
 export const routes: Routes = [
     {
@@ -37,8 +39,26 @@ export const routes: Routes = [
                 path: 'client-management',
                 component: ClientManagement,
                 canActivate: [authGuard],
-                data: { role: 'CLIENT' }
-            }
+                data: { role: 'ADMIN' }
+            },
+            {
+                path: 'dashboard',
+                component: Subscription,
+                canActivate: [authGuard],
+                data: { role: 'CLIENT_USER' }
+            },
+            {
+                path: 'dashboard/sub-subscription',
+                component: SubSubscription,
+                canActivate: [authGuard],
+                data: { role: 'CLIENT_USER' }
+            },
+
+
+            {
+                path: 'unauthorized',
+                component: Unauthorized
+            },
         ],
     },
     {
@@ -48,10 +68,6 @@ export const routes: Routes = [
     {
         path: 'home',
         component: Register,
-    },
-    {
-        path: 'unauthorized',
-        component: Unauthorized
     },
     {
         path: '**',

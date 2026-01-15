@@ -2,7 +2,7 @@ import { HttpInterceptorFn } from '@angular/common/http';
 
 export const jwtTokenInterceptor: HttpInterceptorFn = (req, next) => {
 
-  const skipEndpoints = ['/auth/login', '/auth/reset-password', '/auth/forgot-password'];
+  const skipEndpoints = ['/auth/login', '/auth/forgot-password'];
   const shouldSkip = skipEndpoints.some(endpoint => req.url.includes(endpoint));
 
 
