@@ -9,6 +9,7 @@ import { ApiResponse, ClientSubscriptionResponse } from '../client-management/su
 export class ManagementService {
 
 
+
   baseUrl: string = 'http://localhost:8080/api';
 
 
@@ -54,7 +55,7 @@ export class ManagementService {
   }
 
   getClients(): Observable<any> {
-    return this.http.get(`${this.baseUrl}/clients/search`);
+    return this.http.get(`${this.baseUrl}/clients`);
   }
 
   deleteUser(id: number): Observable<any> {
@@ -83,9 +84,41 @@ export class ManagementService {
     );
   }
 
+  getAllClients(
+    page: number,
+    size: number,
+    search?: string,
+    status?: boolean,
+  ): Observable<any> {
+
+    let params = new HttpParams()
+      .set('page', page)
+      .set('size', size);
+
+    if (search) {
+      params = params.set('search', search);
+    }
+
+    return this.http.get(`${this.baseUrl}/clients/search`, { params });
+  }
+
+  deleteClient(clientId: number): Observable<any> {
+    return this.http.put(
+      `${this.baseUrl}/clients/deactivate/${clientId}`, null
+    );
+  }
+
+  reactivateClient(clientId: number): Observable<any> {
+    return this.http.put(`${this.baseUrl}/clients/activate/${clientId}`, null);
+  }
+
+
+
+
+
   getClientSubscriptions(): Observable<ApiResponse<ClientSubscriptionResponse[]>> {
     return this.http.get<ApiResponse<ClientSubscriptionResponse[]>>(
-      `${this.baseUrl}/client/dashboard`
+      `${this.baseUrl}/client/subscription/dashboard`
     );
   }
 

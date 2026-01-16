@@ -408,14 +408,14 @@ export class UserManagement implements OnInit {
   }
 
 
-  findIndexById(id: number): number {
-    return this.userResponses.findIndex(u => u.id === id);
-  }
+  // findIndexById(id: number): number {
+  //   return this.userResponses.findIndex(u => u.id === id);
+  // }
 
-  createId(): string {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    return Array.from({ length: 5 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join('');
-  }
+  // createId(): string {
+  //   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  //   return Array.from({ length: 5 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join('');
+  // }
 
   getSeverity(status: string) {
     switch (status) {

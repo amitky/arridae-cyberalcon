@@ -22,6 +22,15 @@
                 </li>
                 }
 
+                @if(isAdmin()){
+                <li class="nav-item">
+                    <a class="nav-link fs-5 text-white" style="padding: 10px 20px;"
+                        routerLink="/layout/client-management" routerLinkActive="active">
+                        Client Management
+                    </a>
+                </li>
+                }
+
                 @if(isClient()){
                 <li class="nav-item">
                     <a class="nav-link fs-5 text-white" style="padding: 10px 20px;" routerLink="/layout/dashboard"

@@ -5,3 +5,15 @@
         }
 
 
+:host ::ng-deep .p-datatable .p-datatable-tbody>tr>td {
+    padding: .5rem 0rem;
+    font-size: .9rem;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-thead>tr>th {
+    padding: .9rem 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+
