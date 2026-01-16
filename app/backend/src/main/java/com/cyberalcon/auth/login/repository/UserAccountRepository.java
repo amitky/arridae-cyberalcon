@@ -5,9 +5,11 @@ import com.cyberalcon.auth.login.entity.UserAccount;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserAccountRepository extends JpaRepository<UserAccount, Long> {
@@ -17,7 +19,27 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
 
     boolean existsByEmail(String email);
 
-    Optional<UserAccount> findByIdAndActiveTrue(Long id);
+    @Modifying
+    @Query("""
+    UPDATE UserAccount u
+    SET u.active = false,
+        u.locked = true
+    WHERE u.client.id = :clientId
+      AND u.active = true
+      AND u.locked = false
+    """)
+    int deactivateUsersByClientId(@Param("clientId") Long clientId);
+
+    @Modifying
+    @Query("""
+    UPDATE UserAccount u
+    SET u.active = true,
+        u.locked = false
+    WHERE u.client.id = :clientId
+      AND u.active = false
+      AND u.locked = true
+    """)
+    int activateUsersByClientId(@Param("clientId") Long clientId);
 
     @Query("""
     SELECT new com.cyberalcon.user_management.dto.UserListResponse(
@@ -27,7 +49,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
         u.firstName,
         u.lastName,
         u.userType,
-        CASE 
+        CASE
             WHEN u.userType = com.cyberalcon.user_management.dto.UserType.CLIENT
             THEN c.name
             ELSE NULL

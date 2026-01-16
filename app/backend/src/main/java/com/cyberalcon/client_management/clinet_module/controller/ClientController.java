@@ -30,25 +30,29 @@ public class ClientController {
         List<ClientResponse> clients = clientService.getAllClients();
 
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Clients fetched successfully", clients)
+                new ApiResponse<>(true,
+                        "Clients fetched successfully",
+                        clients)
         );
     }
 
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<PagedResponse<ClientResponse>>> searchClients(
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Boolean status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
 
-        log.info("GET /api/clients/search");
+        log.info("GET /api/clients/search | search={}, status={}", search, status);
 
         PagedResponse<ClientResponse> response =
-                clientService.getAllClients(name, page, size);
+                clientService.getAllClients(search, status, page, size);
 
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Clients fetched successfully", response)
+                new ApiResponse<>(true,
+                        "Clients fetched successfully",
+                        response)
         );
     }
 
@@ -59,7 +63,11 @@ public class ClientController {
         clientService.deactivateClient(clientId);
 
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Client deactivated successfully", null)
+                new ApiResponse<>(
+                        true,
+                        "Client and associated users have been deactivated successfully",
+                        null
+                )
         );
     }
 
@@ -70,7 +78,11 @@ public class ClientController {
         clientService.activateClient(clientId);
 
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Client activated successfully", null)
+                new ApiResponse<>(
+                        true,
+                        "Client and associated users have been activated successfully",
+                        null
+                )
         );
     }
 
@@ -85,7 +97,11 @@ public class ClientController {
         clientService.updateClientEmail(clientId, request.getEmail());
 
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Client email updated successfully", null)
+                new ApiResponse<>(
+                        true,
+                        "Client email updated successfully",
+                        null
+                )
         );
     }
 }

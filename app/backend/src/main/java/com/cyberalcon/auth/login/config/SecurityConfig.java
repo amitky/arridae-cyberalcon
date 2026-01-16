@@ -55,6 +55,9 @@ public class SecurityConfig {
                         // Client Management
                         .requestMatchers("/api/clients/**").hasRole("ADMIN")
 
+                        // Subscription Management — SUPER ADMIN ONLY
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
                         // Client Subscription Dashboard — CLIENT USER ONLY
                         .requestMatchers("/api/client/subscription/**").hasRole("CLIENT_USER")
                         .requestMatchers("/api/client/sub-subscriptions/**").hasRole("CLIENT_USER")

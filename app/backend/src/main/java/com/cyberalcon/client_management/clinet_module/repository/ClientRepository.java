@@ -26,19 +26,24 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
     List<ClientResponse> findAllActiveClients();
 
     @Query("""
-        SELECT new com.cyberalcon.client_management.clinet_module.dto.ClientResponse(
-            c.id,
-            c.name,
-            c.email,
-            c.enable,
-            c.createdAt
+    SELECT new com.cyberalcon.client_management.clinet_module.dto.ClientResponse(
+        c.id,
+        c.name,
+        c.email,
+        c.enable,
+        c.createdAt
+    )
+    FROM Client c
+    WHERE
+        (:search IS NULL
+            OR LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%'))
         )
-        FROM Client c
-        WHERE (:name IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')))
-        ORDER BY c.createdAt DESC
-    """)
+        AND (:status IS NULL OR c.enable = :status)
+    ORDER BY c.createdAt DESC
+""")
     Page<ClientResponse> searchClients(
-            @Param("name") String name,
+            @Param("search") String search,
+            @Param("status") Boolean status,
             Pageable pageable
     );
 

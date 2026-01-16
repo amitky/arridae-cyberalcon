@@ -3,6 +3,7 @@ package com.cyberalcon.client_management.subscription_module.service.impl;
 import com.cyberalcon.client_management.subscription_module.dto.ClientSubscriptionResponse;
 import com.cyberalcon.client_management.subscription_module.dto.ClientSubscriptionWithModulesResponse;
 import com.cyberalcon.client_management.subscription_module.dto.SubSubscriptionResponse;
+import com.cyberalcon.client_management.subscription_module.dto.SubscriptionDropdownResponse;
 import com.cyberalcon.client_management.subscription_module.repository.ClientSubSubscriptionRepository;
 import com.cyberalcon.client_management.subscription_module.repository.ClientSubscriptionRepository;
 import com.cyberalcon.client_management.subscription_module.service.ClientSubscriptionService;
@@ -104,6 +105,19 @@ public class ClientSubscriptionServiceImpl implements ClientSubscriptionService 
         }
 
         log.info("END | Subscription fetch completed for clientId={}", clientId);
+
+        return subscriptions;
+    }
+
+    @Override
+    public List<SubscriptionDropdownResponse> getSubscriptionsForDropdown() {
+
+        log.info("Fetching subscriptions for client creation dropdown");
+
+        List<SubscriptionDropdownResponse> subscriptions =
+                clientSubscriptionRepository.findAllForDropdown();
+
+        log.info("Fetched {} subscriptions for dropdown", subscriptions.size());
 
         return subscriptions;
     }

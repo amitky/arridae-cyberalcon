@@ -1,5 +1,6 @@
 package com.cyberalcon.client_management.clinet_module.service.impl;
 
+import com.cyberalcon.auth.login.repository.UserAccountRepository;
 import com.cyberalcon.client_management.clinet_module.dto.ClientResponse;
 import com.cyberalcon.client_management.clinet_module.entity.Client;
 import com.cyberalcon.client_management.clinet_module.repository.ClientRepository;
@@ -22,6 +23,8 @@ public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository clientRepository;
 
+    private final UserAccountRepository userAccountRepository;
+
     @Override
     public List<ClientResponse> getAllClients() {
 
@@ -32,16 +35,23 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public PagedResponse<ClientResponse> getAllClients(
-            String name,
+            String search,
+            Boolean status,
             int page,
             int size
     ) {
-        log.info("Searching clients | name={}, page={}, size={}",
-                name, page, size);
+        String searchName =
+                (search == null || search.trim().isEmpty())
+                        ? null
+                        : search.trim();
+
+        log.info("Searching clients | searchName={}, page={}, size={}",
+                searchName, page, size);
 
         PageRequest pageable = PageRequest.of(page, size);
+
         Page<ClientResponse> result =
-                clientRepository.searchClients(name, pageable);
+                clientRepository.searchClients(searchName, status, pageable);
 
         if (page >= result.getTotalPages() && result.getTotalPages() > 0) {
             throw new IllegalArgumentException("Invalid page number");
@@ -61,63 +71,81 @@ public class ClientServiceImpl implements ClientService {
     @Override
     public void deactivateClient(Long clientId) {
 
-        log.info("Deactivating client with id={}", clientId);
+        log.info("Request received to deactivate client with id={}", clientId);
 
         Client client = clientRepository.findById(clientId)
-                .orElseThrow(() -> new BusinessException("Client not found"));
+                .orElseThrow(() -> new BusinessException("Client does not exist"));
 
         if (!client.isEnable()) {
-            log.warn("Client {} already inactive", clientId);
-            throw new BusinessException("User is already inactive");
+            log.warn("Client {} is already deactivated", clientId);
+            throw new BusinessException("Client is already deactivated");
         }
 
+        // Deactivate client
         client.setEnable(false);
         clientRepository.save(client);
 
-        log.info("Client {} deactivated successfully", clientId);
+        // Deactivate all active users of the client (bulk update)
+        int affectedUsers = userAccountRepository.deactivateUsersByClientId(clientId);
+
+        log.info("Client {} deactivated successfully. {} associated users deactivated.",
+                clientId, affectedUsers);
     }
 
+    @Transactional
     @Override
     public void activateClient(Long clientId) {
 
-        log.info("Activating client with id={}", clientId);
+        log.info("Request received to activate client with id={}", clientId);
 
         Client client = clientRepository.findById(clientId)
-                .orElseThrow(() -> new BusinessException("Client not found"));
+                .orElseThrow(() -> new BusinessException("Client does not exist"));
 
         if (client.isEnable()) {
-            log.warn("Client {} already active", clientId);
-            throw new BusinessException("User is already active");
+            log.warn("Client {} is already active", clientId);
+            throw new BusinessException("Client is already active");
         }
 
+        // Activate client
         client.setEnable(true);
         clientRepository.save(client);
 
-        log.info("Client {} activated successfully", clientId);
+        // Activate all inactive users of the client (bulk update)
+        int affectedUsers = userAccountRepository.activateUsersByClientId(clientId);
+
+        log.info("Client {} activated successfully. {} associated users activated.",
+                clientId, affectedUsers);
     }
 
     @Override
     @Transactional
     public void updateClientEmail(Long clientId, String newEmail) {
 
-        log.info("Updating email for clientId={}", clientId);
+        log.info("Request received to update email for clientId={}", clientId);
 
         Client client = clientRepository.findById(clientId)
                 .orElseThrow(() -> {
                     log.warn("Client not found for id={}", clientId);
-                    return new BusinessException("Client not found");
+                    return new BusinessException("Client does not exist");
                 });
 
-        // If same email → no update
-        if (newEmail.equalsIgnoreCase(client.getEmail())) {
-            log.info("No update needed. Email already same for clientId={}", clientId);
-            throw new BusinessException("No update needed. Same Email already there..");
+        String normalizedEmail = newEmail.trim().toLowerCase();
+
+        // Idempotent behavior (no-op)
+        if (normalizedEmail.equalsIgnoreCase(client.getEmail())) {
+            log.info("Email unchanged for clientId={}", clientId);
+            throw new BusinessException(
+                    "The provided email address is already associated with this client"
+            );
         }
 
-        client.setEmail(newEmail);
+        if (clientRepository.existsByEmail(normalizedEmail)) {
+            throw new BusinessException("Email is already in use");
+        }
+
+        client.setEmail(normalizedEmail);
         clientRepository.save(client);
 
-        log.info("Client email updated successfully | clientId={}, email={}",
-                clientId, newEmail);
+        log.info("Client email updated successfully | clientId={}", clientId);
     }
 }

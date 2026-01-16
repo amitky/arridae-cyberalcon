@@ -10,7 +10,7 @@ public interface ClientService {
 
     List<ClientResponse> getAllClients();
 
-    PagedResponse<ClientResponse> getAllClients(String name, int page, int size);
+    PagedResponse<ClientResponse> getAllClients(String name, Boolean status, int page, int size);
 
     void deactivateClient(Long clientId);
 
