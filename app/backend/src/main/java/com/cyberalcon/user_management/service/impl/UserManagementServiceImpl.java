@@ -259,9 +259,25 @@ public class UserManagementServiceImpl implements UserManagementService {
             throw new BusinessException("You cannot reactivate your own account");
         }
 
+        if (user.getUserType() == UserType.CLIENT) {
+
+            Client client = user.getClient();
+
+            if (client == null) {
+                throw new BusinessException("Client not linked to this user");
+            }
+
+            if (!client.isEnable()) {
+                throw new BusinessException(
+                        "Cannot activate client user while client is inactive"
+                );
+            }
+        }
+
         if (user.isActive()) {
             throw new BusinessException("User is already active");
         }
+
 
         user.setActive(true);
         user.setLocked(false);
