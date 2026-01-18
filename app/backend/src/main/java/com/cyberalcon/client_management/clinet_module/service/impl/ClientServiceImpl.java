@@ -2,10 +2,20 @@ package com.cyberalcon.client_management.clinet_module.service.impl;
 
 import com.cyberalcon.auth.login.repository.UserAccountRepository;
 import com.cyberalcon.client_management.clinet_module.dto.ClientResponse;
+import com.cyberalcon.client_management.clinet_module.dto.CreateClientRequest;
+import com.cyberalcon.client_management.clinet_module.dto.CreateClientResponse;
 import com.cyberalcon.client_management.clinet_module.entity.Client;
 import com.cyberalcon.client_management.clinet_module.repository.ClientRepository;
 import com.cyberalcon.client_management.clinet_module.service.ClientService;
+import com.cyberalcon.client_management.subscription_module.dto.ClientSubscriptionWithModulesResponse;
+import com.cyberalcon.client_management.subscription_module.entity.ClientSubSubscriptionLink;
+import com.cyberalcon.client_management.subscription_module.entity.ClientSubscription;
+import com.cyberalcon.client_management.subscription_module.repository.ClientSubSubscriptionLinkRepository;
+import com.cyberalcon.client_management.subscription_module.repository.ClientSubscriptionRepository;
+import com.cyberalcon.client_management.subscription_module.repository.SubscriptionSubModuleRepository;
+import com.cyberalcon.client_management.subscription_module.service.SubscriptionService;
 import com.cyberalcon.exception.BusinessException;
+import com.cyberalcon.resetpassword.service.EmailService;
 import com.cyberalcon.user_management.dto.PagedResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +25,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -22,8 +33,12 @@ import java.util.List;
 public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository clientRepository;
-
     private final UserAccountRepository userAccountRepository;
+    private final ClientSubscriptionRepository clientSubscriptionRepository;
+    private final SubscriptionSubModuleRepository subscriptionSubModuleRepository;
+    private final ClientSubSubscriptionLinkRepository clientSubSubscriptionLinkRepository;
+    private final SubscriptionService subscriptionService;
+    private final EmailService emailService;
 
     @Override
     public List<ClientResponse> getAllClients() {
@@ -85,7 +100,7 @@ public class ClientServiceImpl implements ClientService {
         client.setEnable(false);
         clientRepository.save(client);
 
-        // Deactivate all active users of the client (bulk update)
+        // Deactivate all active users of the client
         int affectedUsers = userAccountRepository.deactivateUsersByClientId(clientId);
 
         log.info("Client {} deactivated successfully. {} associated users deactivated.",
@@ -110,7 +125,7 @@ public class ClientServiceImpl implements ClientService {
         client.setEnable(true);
         clientRepository.save(client);
 
-        // Activate all inactive users of the client (bulk update)
+        // Activate all inactive users of the client
         int affectedUsers = userAccountRepository.activateUsersByClientId(clientId);
 
         log.info("Client {} activated successfully. {} associated users activated.",
@@ -131,7 +146,7 @@ public class ClientServiceImpl implements ClientService {
 
         String normalizedEmail = newEmail.trim().toLowerCase();
 
-        // Idempotent behavior (no-op)
+        // Idempotent behavior
         if (normalizedEmail.equalsIgnoreCase(client.getEmail())) {
             log.info("Email unchanged for clientId={}", clientId);
             throw new BusinessException(
@@ -147,5 +162,85 @@ public class ClientServiceImpl implements ClientService {
         clientRepository.save(client);
 
         log.info("Client email updated successfully | clientId={}", clientId);
+    }
+
+    @Override
+    @Transactional
+    public CreateClientResponse createClient(CreateClientRequest request, String adminUsername) {
+
+        log.info("Create client requested by admin={}", adminUsername);
+
+        String clientName = request.getClient().getClientName();
+        String email = request.getClient().getEmail();
+
+        // Validations
+        if (clientRepository.existsByName(clientName)) {
+            throw new BusinessException("Client name already exists");
+        }
+
+        if (clientRepository.existsByEmail(email)) {
+            throw new BusinessException("Client email already exists");
+        }
+
+        // Create Client
+        Client client = new Client();
+        client.setName(clientName);
+        client.setEmail(email);
+        client.setEnable(true);
+        client.setUuid(UUID.randomUUID().toString());
+
+        Client savedClient = clientRepository.save(client);
+        Long clientId = savedClient.getId();
+
+        log.info("Client created successfully. clientId={}", clientId);
+
+        // Save subscription + sub-subscription mappings
+        for (Long subscriptionId : request.getSubscriptions()) {
+
+            ClientSubscription cs = new ClientSubscription();
+            cs.setClientId(clientId);
+            cs.setSubscriptionId(subscriptionId);
+
+            clientSubscriptionRepository.save(cs);
+
+            log.info("Mapped subscriptionId={} to clientId={}", subscriptionId, clientId);
+
+            List<Long> subModuleIds =
+                    subscriptionSubModuleRepository.findSubModuleIdsBySubscriptionId(subscriptionId);
+
+            for (Long subModuleId : subModuleIds) {
+
+                ClientSubSubscriptionLink link = new ClientSubSubscriptionLink();
+                link.setClientId(clientId);
+                link.setSubModuleId(subModuleId);
+                link.setExternalAppUrl(null); // fallback to default
+
+                clientSubSubscriptionLinkRepository.save(link);
+            }
+
+            log.info(
+                    "Mapped {} sub-modules for subscriptionId={} to clientId={}",
+                    subModuleIds.size(),
+                    subscriptionId,
+                    clientId
+            );
+        }
+
+        // Fetch full subscription and sub-subscription response
+        List<ClientSubscriptionWithModulesResponse> subscriptions =
+                subscriptionService.getClientSubscriptionsWithModules(clientId);
+
+        emailService.sendClientOnboardingEmail(
+                savedClient.getEmail(),
+                savedClient.getName(),
+                subscriptions
+        );
+
+        return new CreateClientResponse(
+                clientId,
+                savedClient.getName(),
+                savedClient.getEmail(),
+                subscriptions
+                        );
     }
 }

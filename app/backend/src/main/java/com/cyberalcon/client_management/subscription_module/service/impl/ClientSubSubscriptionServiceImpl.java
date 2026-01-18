@@ -4,7 +4,7 @@ package com.cyberalcon.client_management.subscription_module.service.impl;
 import com.cyberalcon.client_management.subscription_module.dto.SubSubscriptionResponse;
 import com.cyberalcon.client_management.subscription_module.dto.SubSubscriptionUrlRequest;
 import com.cyberalcon.client_management.subscription_module.dto.SubSubscriptionUrlResponse;
-import com.cyberalcon.client_management.subscription_module.repository.ClientSubSubscriptionRepository;
+import com.cyberalcon.client_management.subscription_module.repository.ClientSubSubscriptionLinkRepository;
 import com.cyberalcon.client_management.subscription_module.repository.SubSubscriptionRepository;
 import com.cyberalcon.client_management.subscription_module.service.ClientSubSubscriptionService;
 import com.cyberalcon.exception.BusinessException;
@@ -19,7 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ClientSubSubscriptionServiceImpl implements ClientSubSubscriptionService {
 
-    private final ClientSubSubscriptionRepository repository;
+    private final ClientSubSubscriptionLinkRepository repository;
 
     private final SubSubscriptionRepository subSubscriptionRepository;
 

@@ -1,6 +1,8 @@
 package com.cyberalcon.client_management.clinet_module.controller;
 
 import com.cyberalcon.client_management.clinet_module.dto.ClientResponse;
+import com.cyberalcon.client_management.clinet_module.dto.CreateClientRequest;
+import com.cyberalcon.client_management.clinet_module.dto.CreateClientResponse;
 import com.cyberalcon.client_management.clinet_module.dto.UpdateClientRequest;
 import com.cyberalcon.client_management.clinet_module.service.ClientService;
 import com.cyberalcon.common.ApiResponse;
@@ -9,7 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +24,7 @@ public class ClientController {
 
     private final ClientService clientService;
 
+    // Get all clients without pagination (for dropdowns)
     @GetMapping
     public ResponseEntity<ApiResponse<List<ClientResponse>>> getAllClients() {
 
@@ -36,7 +39,8 @@ public class ClientController {
         );
     }
 
-    @GetMapping("/search")
+    // Search clients with pagination (for client management list)
+    @GetMapping("/getAllClients")
     public ResponseEntity<ApiResponse<PagedResponse<ClientResponse>>> searchClients(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Boolean status,
@@ -56,6 +60,7 @@ public class ClientController {
         );
     }
 
+    // Deactivate client and associated users
     @PutMapping("/deactivate/{clientId}")
     public ResponseEntity<ApiResponse<Void>> deactivateClient(
             @PathVariable Long clientId) {
@@ -71,6 +76,7 @@ public class ClientController {
         );
     }
 
+    // Activate client and associated users
     @PutMapping("/activate/{clientId}")
     public ResponseEntity<ApiResponse<Void>> activateClient(
             @PathVariable Long clientId) {
@@ -86,6 +92,7 @@ public class ClientController {
         );
     }
 
+    // Update client email
     @PutMapping("/email/{clientId}")
     public ResponseEntity<ApiResponse<Void>> updateClientEmail(
             @PathVariable Long clientId,
@@ -104,4 +111,25 @@ public class ClientController {
                 )
         );
     }
+
+    // Create new client
+    @PostMapping
+    public ResponseEntity<ApiResponse<CreateClientResponse>> createClient(
+            @Valid @RequestBody CreateClientRequest request) {
+
+        String adminUsername =
+                SecurityContextHolder.getContext().getAuthentication().getName();
+
+        CreateClientResponse response =
+                clientService.createClient(request, adminUsername);
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        true,
+                        "Client created successfully",
+                        response
+                )
+        );
+    }
+
 }

@@ -1,9 +1,12 @@
 package com.cyberalcon.resetpassword.service;
 
+import com.cyberalcon.client_management.subscription_module.dto.ClientSubscriptionWithModulesResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -66,5 +69,81 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+    public void sendClientOnboardingEmail(
+            String to,
+            String clientName,
+            List<ClientSubscriptionWithModulesResponse> subscriptions
+    ) {
+
+        StringBuilder body = new StringBuilder();
+
+        body.append("Dear ").append(clientName).append(",\n\n");
+        body.append("Welcome to Arridae Infose Security Platform.\n\n");
+        body.append("Your organization has been successfully onboarded with the following access details:\n\n");
+
+        body.append("========================================\n");
+        body.append("CLIENT DETAILS\n");
+        body.append("========================================\n");
+        body.append("Client Name : ").append(clientName).append("\n");
+        body.append("Registered Email : ").append(to).append("\n\n");
+
+        body.append("========================================\n");
+        body.append("SUBSCRIPTIONS & MODULE ACCESS\n");
+        body.append("========================================\n\n");
+
+        for (ClientSubscriptionWithModulesResponse subscription : subscriptions) {
+
+            body.append("► Subscription: ")
+                    .append(subscription.getSubscriptionName())
+                    .append(" (")
+                    .append(subscription.getSubscriptionCode())
+                    .append(")\n");
+
+            body.append("  Base URL: ")
+                    .append(subscription.getSubscriptionUrl())
+                    .append("\n");
+
+            if (subscription.getSubSubscriptions() == null ||
+                    subscription.getSubSubscriptions().isEmpty()) {
+
+                body.append("  - No sub-modules assigned\n");
+
+            } else {
+                body.append("  Sub-Modules:\n");
+                for (var sub : subscription.getSubSubscriptions()) {
+                    body.append("    • ")
+                            .append(sub.getName())
+                            .append(" (")
+                            .append(sub.getCode())
+                            .append(")\n");
+                    body.append("      URL: ")
+                            .append(sub.getExternalUrl())
+                            .append("\n");
+                }
+            }
+            body.append("\n");
+        }
+
+        body.append("========================================\n");
+        body.append("NEXT STEPS\n");
+        body.append("========================================\n");
+        body.append("• Login using your assigned credentials\n");
+        body.append("• Access only the modules listed above\n");
+        body.append("• Contact support for any access issues\n\n");
+
+        body.append("Regards,\n");
+        body.append("Arridae Infose Security Team\n");
+        body.append("--------------------------------------------------\n");
+        body.append("This is an automated email. Please do not reply.");
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setSubject("Welcome to Arridae Infose | Client Access Details");
+        message.setText(body.toString());
+
+        mailSender.send(message);
+    }
+
 
 }

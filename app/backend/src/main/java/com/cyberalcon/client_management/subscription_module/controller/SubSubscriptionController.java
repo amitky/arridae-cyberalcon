@@ -19,7 +19,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/client/sub-subscriptions")
 @RequiredArgsConstructor
-public class ClientSubSubscriptionController {
+public class SubSubscriptionController {
 
     private final ClientSubSubscriptionService service;
 

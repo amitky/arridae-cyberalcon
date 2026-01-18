@@ -2,7 +2,7 @@ package com.cyberalcon.client_management.subscription_module.controller;
 
 import com.cyberalcon.client_management.subscription_module.dto.ClientSubscriptionResponse;
 import com.cyberalcon.client_management.subscription_module.dto.ClientSubscriptionWithModulesResponse;
-import com.cyberalcon.client_management.subscription_module.service.ClientSubscriptionService;
+import com.cyberalcon.client_management.subscription_module.service.SubscriptionService;
 import com.cyberalcon.common.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,9 +17,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/client/subscription")
 @RequiredArgsConstructor
-public class ClientSubscriptionDashboardController {
+public class SubscriptionDashboardController {
 
-    private final ClientSubscriptionService clientSubscriptionService;
+    private final SubscriptionService subscriptionService;
 
     /**
      * Fetch only subscriptions assigned to the logged-in client
@@ -42,7 +42,7 @@ public class ClientSubscriptionDashboardController {
         log.debug("Fetching subscriptions for clientId={}", clientId);
 
         List<ClientSubscriptionResponse> clientSubscriptions =
-                clientSubscriptionService.getClientSubscriptions(clientId);
+                subscriptionService.getClientSubscriptions(clientId);
 
         log.info("Successfully fetched {} subscriptions for clientId={}",
                 clientSubscriptions.size(), clientId);
@@ -77,7 +77,7 @@ public class ClientSubscriptionDashboardController {
         log.debug("Fetching dashboard data for clientId={}", clientId);
 
         List<ClientSubscriptionWithModulesResponse> response =
-                clientSubscriptionService.getClientSubscriptionsWithModules(clientId);
+                subscriptionService.getClientSubscriptionsWithModules(clientId);
 
         log.info("Client dashboard loaded successfully | clientId={} | subscriptions={}",
                 clientId, response.size());

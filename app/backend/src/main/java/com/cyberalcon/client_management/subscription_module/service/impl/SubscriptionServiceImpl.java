@@ -1,12 +1,10 @@
 package com.cyberalcon.client_management.subscription_module.service.impl;
 
-import com.cyberalcon.client_management.subscription_module.dto.ClientSubscriptionResponse;
-import com.cyberalcon.client_management.subscription_module.dto.ClientSubscriptionWithModulesResponse;
-import com.cyberalcon.client_management.subscription_module.dto.SubSubscriptionResponse;
-import com.cyberalcon.client_management.subscription_module.dto.SubscriptionDropdownResponse;
-import com.cyberalcon.client_management.subscription_module.repository.ClientSubSubscriptionRepository;
-import com.cyberalcon.client_management.subscription_module.repository.ClientSubscriptionRepository;
-import com.cyberalcon.client_management.subscription_module.service.ClientSubscriptionService;
+import com.cyberalcon.client_management.subscription_module.dto.*;
+import com.cyberalcon.client_management.subscription_module.repository.ClientSubSubscriptionLinkRepository;
+import com.cyberalcon.client_management.subscription_module.repository.SubscriptionRepository;
+import com.cyberalcon.client_management.subscription_module.repository.SubscriptionSubModuleRepository;
+import com.cyberalcon.client_management.subscription_module.service.SubscriptionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -16,10 +14,11 @@ import java.util.List;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ClientSubscriptionServiceImpl implements ClientSubscriptionService {
+public class SubscriptionServiceImpl implements SubscriptionService {
 
-    private final ClientSubscriptionRepository clientSubscriptionRepository;
-    private final ClientSubSubscriptionRepository subSubscriptionRepository;
+    private final SubscriptionRepository subscriptionRepository;
+    private final ClientSubSubscriptionLinkRepository subSubscriptionRepository;
+    private final SubscriptionSubModuleRepository subscriptionSubModuleRepository;
 
     /**
      * Fetch subscriptions along with sub-subscriptions for client dashboard
@@ -31,7 +30,7 @@ public class ClientSubscriptionServiceImpl implements ClientSubscriptionService 
 
         // Fetch subscriptions
         List<ClientSubscriptionResponse> subscriptions =
-                clientSubscriptionRepository.findSubscriptionsByClientId(clientId);
+                subscriptionRepository.findSubscriptionsByClientId(clientId);
 
         if (subscriptions.isEmpty()) {
             log.warn("No subscriptions found for clientId={}", clientId);
@@ -92,7 +91,7 @@ public class ClientSubscriptionServiceImpl implements ClientSubscriptionService 
         log.info("START | Fetching subscriptions for clientId={}", clientId);
 
         List<ClientSubscriptionResponse> subscriptions =
-                clientSubscriptionRepository.findSubscriptionsByClientId(clientId);
+                subscriptionRepository.findSubscriptionsByClientId(clientId);
 
         if (subscriptions.isEmpty()) {
             log.warn("No subscriptions assigned for clientId={}", clientId);
@@ -109,16 +108,58 @@ public class ClientSubscriptionServiceImpl implements ClientSubscriptionService 
         return subscriptions;
     }
 
+//    @Override
+//    public List<SubscriptionWithSubModulesDropdownResponse> getSubscriptionsForDropdown() {
+//
+//        log.info("Fetching subscriptions for client creation dropdown");
+//
+//        List<SubscriptionWithSubModulesDropdownResponse> subscriptions =
+//                subscriptionRepository.findAllForDropdown();
+//
+//        log.info("Fetched {} subscriptions for dropdown", subscriptions.size());
+//
+//        return subscriptions;
+//    }
+
     @Override
-    public List<SubscriptionDropdownResponse> getSubscriptionsForDropdown() {
+    public List<SubscriptionWithSubModulesDropdownResponse>
+    getSubscriptionsWithSubModulesForDropdown() {
 
-        log.info("Fetching subscriptions for client creation dropdown");
+        log.info("START | Fetching subscriptions with sub-modules for admin dropdown");
 
-        List<SubscriptionDropdownResponse> subscriptions =
-                clientSubscriptionRepository.findAllForDropdown();
 
-        log.info("Fetched {} subscriptions for dropdown", subscriptions.size());
+        List<SubscriptionDropdownResponse> subscriptions
+                = subscriptionRepository.findAllForDropdown();
 
-        return subscriptions;
+        List<SubscriptionWithSubModulesDropdownResponse> response =
+                subscriptions.stream()
+                        .map(subscription -> {
+
+                            log.debug(
+                                    "Fetching sub-modules for subscriptionId={} code={}",
+                                    subscription.getId(),
+                                    subscription.getCode()
+                            );
+
+                            List<SubSubscriptionDropdownResponse> subModules =
+                                    subscriptionSubModuleRepository
+                                            .findSubModulesForDropdown(subscription.getId());
+
+                            return new SubscriptionWithSubModulesDropdownResponse(
+                                    subscription.getId(),
+                                    subscription.getCode(),
+                                    subscription.getName(),
+                                    subModules
+                            );
+                        })
+                        .toList();
+
+        log.info(
+                "END | Dropdown subscriptions prepared | totalSubscriptions={}",
+                response.size()
+        );
+
+        return response;
     }
+
 }
