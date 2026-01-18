@@ -2,11 +2,14 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResponse, ClientSubscriptionResponse } from '../client-management/subscription/subscription/subscription';
+import { ClientResoponse, CreateClientRequest } from '../client-management/client-management/client-management';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ManagementService {
+
+
 
 
 
@@ -99,7 +102,11 @@ export class ManagementService {
       params = params.set('search', search);
     }
 
-    return this.http.get(`${this.baseUrl}/clients/search`, { params });
+    if (status != null) {
+      params = params.set('status', status);
+    }
+
+    return this.http.get(`${this.baseUrl}/clients/getAllClients`, { params });
   }
 
   deleteClient(clientId: number): Observable<any> {
@@ -138,6 +145,18 @@ export class ManagementService {
     return this.http.post<any>(
       `${this.baseUrl}/client/sub-subscriptions/external-url`,
       payload
+    );
+  }
+
+  getAllSubscription(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/admin/subscriptions`);
+  }
+
+
+  createClient(request: CreateClientRequest): Observable<any> {
+    return this.http.post(
+      `${this.baseUrl}/clients`,
+      request
     );
   }
 

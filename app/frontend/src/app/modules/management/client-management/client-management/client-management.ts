@@ -4,6 +4,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { Table } from 'primeng/table';
 import { ManagementService } from '../../service/management.service';
 import { Router } from '@angular/router';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 
 export interface ClientResoponse {
   id?: number;
@@ -11,6 +12,27 @@ export interface ClientResoponse {
   email?: string;
   active?: boolean;
   createdAt?: string | Date;
+}
+
+export interface CreateClientRequest {
+  client: {
+    clientName?: string;
+    email?: string;
+  };
+  subscriptions?: number[];
+}
+
+export interface SubscriptionResponse {
+  id: number;
+  code: string;
+  name: string;
+  subSubscriptions: SubSubscriptionResponse[];
+}
+
+export interface SubSubscriptionResponse {
+  id: number;
+  code: string;
+  name: string;
 }
 
 
@@ -37,12 +59,16 @@ interface ExportColumn {
 export class ClientManagement implements OnInit {
 
 
+
+
   rows: number = 10;
   totalRecords: number = 0;
   searchValue: string = '';
+  clientDialog: boolean = false;
 
   clientResponses: ClientResoponse[] = [];
   clientResponse: ClientResoponse = {};
+  isScroll: boolean = false;
 
   statuses!: any[];
 
@@ -51,6 +77,23 @@ export class ClientManagement implements OnInit {
   cols!: Column[];
 
   exportColumns!: ExportColumn[];
+
+  activeStep = 1;
+
+  subscriptionResponse: SubscriptionResponse[] = [];
+
+
+  clientForm = new FormGroup({
+    client: new FormGroup({
+      clientName: new FormControl('', Validators.required),
+      email: new FormControl("", [Validators.required, Validators.pattern("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")]),
+    }),
+    subscriptions: new FormControl<number[]>([], Validators.required)
+  });
+
+
+
+
 
   constructor(
     private managementService: ManagementService,
@@ -75,9 +118,6 @@ export class ClientManagement implements OnInit {
     if (event.sortField) {
       sortOrder = event.sortOrder === 1 ? true : false;
     }
-
-    console.log(sortOrder);
-
     this.managementService
       .getAllClients(
         page,
@@ -108,8 +148,88 @@ export class ClientManagement implements OnInit {
 
 
   openNew() {
-    throw new Error('Method not implemented.');
+    this.clientDialog = true;
+    this.getAllSubscription();
   }
+
+  getAllSubscription() {
+    this.managementService.getAllSubscription().subscribe({
+      next: (res: any) => {
+        this.subscriptionResponse = res?.data;
+        this.cd.markForCheck();
+      }
+
+    });
+  }
+
+
+  onSubscriptionChange(id: number, event: Event) {
+    const control = this.clientForm.get('subscriptions')!;
+    const checked = (event.target as HTMLInputElement).checked;
+    const value = control.value ?? [];
+
+    control.setValue(
+      checked ? [...value, id] : value.filter(v => v !== id)
+    );
+  }
+
+  getSubscriptionNames(): string[] {
+    const selectedIds = this.clientForm.value.subscriptions ?? [];
+
+    return this.subscriptionResponse
+      .filter(sub => selectedIds.includes(sub.id))
+      .map(sub => sub.name);
+  }
+
+  saveClient() {
+    if (this.clientForm.invalid) {
+      return;
+    }
+
+    const payload = {
+      client: {
+        clientName: this.clientForm.value.client?.clientName?.trim(),
+        email: this.clientForm.value.client?.email?.trim()
+      },
+      subscriptions: this.clientForm.value.subscriptions ?? []
+    };
+
+    this.isScroll = true;
+
+    this.managementService.createClient(payload).subscribe({
+      next: (res) => {
+        const createdClient = res?.data;
+        createdClient.active = true;
+        const now = new Date();
+        const istTime = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
+        createdClient.createdAt = istTime.toISOString().slice(0, 19);
+        this.clientResponses = [createdClient, ...this.clientResponses];
+
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Successful',
+          detail:
+            'Client created successfully and email sent with subscription details.',
+          life: 3000
+        });
+        this.isScroll = false;
+
+
+        this.clientForm.reset();
+        this.clientDialog = false;
+      },
+      error: (err) => {
+        this.isScroll = false;
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err?.error?.message || 'Failed to create client',
+          life: 3000
+        });
+      }
+    });
+  }
+
 
   ReactivateClient(client: ClientResoponse) {
     this.confirmationService.confirm({

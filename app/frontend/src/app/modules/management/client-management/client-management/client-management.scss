@@ -8,3 +8,12 @@
     font-size: 1rem;
     font-weight: 500;
 }
+
+.dialog-spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+}

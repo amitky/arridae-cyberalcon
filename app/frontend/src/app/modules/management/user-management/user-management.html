@@ -1,3 +1,6 @@
+<div *ngIf="isScroll" class="dialog-spinner">
+    <p-progress-spinner ariaLabel="loading"></p-progress-spinner>
+</div>
 <div class="card" style="padding: 5px;">
     <p-toast />
     <!-- <p-toolbar class="mb-6">
@@ -15,6 +18,7 @@
         [totalRecords]="totalRecords" [rowHover]="true" dataKey="id"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [showCurrentPageReport]="true"
         [rowsPerPageOptions]="[5, 10, 15, 30, 50]" style="padding: 5px;">
+
 
         <ng-template #caption>
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -112,7 +116,10 @@
     </p-table>
 
 
-    <p-dialog [(visible)]="userDialog" [style]="{ width: '50%' }" header="User Details" [modal]="true">
+    <p-dialog [(visible)]="userDialog" [style]="{ width: '50%'}" header="User Details" [modal]="true">
+        <div *ngIf="isScroll" class="dialog-spinner">
+            <p-progress-spinner ariaLabel="loading"></p-progress-spinner>
+        </div>
         <form [formGroup]="newUserForm" class="form-section card p-3 card-border" style="background-color:#f4f3f3;">
 
 
@@ -161,17 +168,13 @@
             @if (isClientUser) {
             <div class="mb-3">
                 <label for="sel2" class="form-label fw-bold">Select Client: <span style="color: red;">*</span></label>
-                <select class="form-select" id="sel2" formControlName="clientName" placeholder="Select Client">
-
-                    <option value="" disabled selected>Choose a Client</option>
+                <select class="form-select client-select" id="sel2" formControlName="clientName">
+                    <option value="" disabled>Choose a Client</option>
                     @for (client of clients; track client.id) {
                     <option [value]="client.clientName">
                         {{ client.clientName }}
                     </option>
                     }
-
-
-
                 </select>
             </div>
 
