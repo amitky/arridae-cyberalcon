@@ -23,7 +23,7 @@ public class PasswordService {
                 !password.matches(".*[A-Z].*") ||
                 !password.matches(".*[a-z].*") ||
                 !password.matches(".*\\d.*") ||
-                !password.matches(".*[@#$%^&+=!].*")) {
+                !password.matches(".*[@#$%^&+=!()*_\\-].*")) {
 
             throw new BusinessException(
                     "Password must be at least 12 characters long and include upper, lower, number and special character"
