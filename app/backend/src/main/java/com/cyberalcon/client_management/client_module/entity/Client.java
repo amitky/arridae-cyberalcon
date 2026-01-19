@@ -1,4 +1,4 @@
-package com.cyberalcon.client_management.clinet_module.entity;
+package com.cyberalcon.client_management.client_module.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

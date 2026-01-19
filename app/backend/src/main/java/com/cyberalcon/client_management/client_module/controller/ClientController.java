@@ -1,10 +1,10 @@
-package com.cyberalcon.client_management.clinet_module.controller;
+package com.cyberalcon.client_management.client_module.controller;
 
-import com.cyberalcon.client_management.clinet_module.dto.ClientResponse;
-import com.cyberalcon.client_management.clinet_module.dto.CreateClientRequest;
-import com.cyberalcon.client_management.clinet_module.dto.CreateClientResponse;
-import com.cyberalcon.client_management.clinet_module.dto.UpdateClientRequest;
-import com.cyberalcon.client_management.clinet_module.service.ClientService;
+import com.cyberalcon.client_management.client_module.dto.ClientResponse;
+import com.cyberalcon.client_management.client_module.dto.CreateClientRequest;
+import com.cyberalcon.client_management.client_module.dto.CreateClientResponse;
+import com.cyberalcon.client_management.client_module.dto.UpdateClientRequest;
+import com.cyberalcon.client_management.client_module.service.ClientService;
 import com.cyberalcon.common.ApiResponse;
 import com.cyberalcon.user_management.dto.PagedResponse;
 import jakarta.validation.Valid;

@@ -1,12 +1,12 @@
-package com.cyberalcon.client_management.clinet_module.service.impl;
+package com.cyberalcon.client_management.client_module.service.impl;
 
 import com.cyberalcon.auth.login.repository.UserAccountRepository;
-import com.cyberalcon.client_management.clinet_module.dto.ClientResponse;
-import com.cyberalcon.client_management.clinet_module.dto.CreateClientRequest;
-import com.cyberalcon.client_management.clinet_module.dto.CreateClientResponse;
-import com.cyberalcon.client_management.clinet_module.entity.Client;
-import com.cyberalcon.client_management.clinet_module.repository.ClientRepository;
-import com.cyberalcon.client_management.clinet_module.service.ClientService;
+import com.cyberalcon.client_management.client_module.dto.ClientResponse;
+import com.cyberalcon.client_management.client_module.dto.CreateClientRequest;
+import com.cyberalcon.client_management.client_module.dto.CreateClientResponse;
+import com.cyberalcon.client_management.client_module.entity.Client;
+import com.cyberalcon.client_management.client_module.repository.ClientRepository;
+import com.cyberalcon.client_management.client_module.service.ClientService;
 import com.cyberalcon.client_management.subscription_module.dto.ClientSubscriptionWithModulesResponse;
 import com.cyberalcon.client_management.subscription_module.entity.ClientSubSubscriptionLink;
 import com.cyberalcon.client_management.subscription_module.entity.ClientSubscription;
@@ -42,10 +42,8 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public List<ClientResponse> getAllClients() {
-
-        log.info("Fetching all active clients (dropdown)");
-
-        return clientRepository.findAllActiveClients();
+        log.info("Fetching all clients (active + inactive)");
+        return clientRepository.findAllClients();
     }
 
     @Override

@@ -1,4 +1,4 @@
-package com.cyberalcon.client_management.clinet_module.dto;
+package com.cyberalcon.client_management.client_module.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

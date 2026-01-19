@@ -1,6 +1,6 @@
 package com.cyberalcon.auth.login.entity;
 
-import com.cyberalcon.client_management.clinet_module.entity.Client;
+import com.cyberalcon.client_management.client_module.entity.Client;
 import com.cyberalcon.user_management.dto.UserType;
 import jakarta.persistence.*;
 import lombok.Data;

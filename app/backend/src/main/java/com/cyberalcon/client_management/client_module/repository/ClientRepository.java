@@ -1,6 +1,6 @@
-package com.cyberalcon.client_management.clinet_module.repository;
-import com.cyberalcon.client_management.clinet_module.dto.ClientResponse;
-import com.cyberalcon.client_management.clinet_module.entity.Client;
+package com.cyberalcon.client_management.client_module.repository;
+import com.cyberalcon.client_management.client_module.dto.ClientResponse;
+import com.cyberalcon.client_management.client_module.entity.Client;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,21 +13,20 @@ import java.util.Optional;
 public interface ClientRepository extends JpaRepository<Client, Long> {
 
     @Query("""
-    SELECT new com.cyberalcon.client_management.clinet_module.dto.ClientResponse(
-        c.id,
-        c.name,
-        c.email,
-        c.enable,
-        c.createdAt
-    )
+    SELECT new com.cyberalcon.client_management.client_module.dto.ClientResponse(
+         c.id,
+         c.name,
+         c.email,
+         c.enable,
+         c.createdAt
+     )
     FROM Client c
-    WHERE c.enable = true
     ORDER BY c.name ASC
-""")
-    List<ClientResponse> findAllActiveClients();
+  """)
+    List<ClientResponse> findAllClients();
 
     @Query("""
-    SELECT new com.cyberalcon.client_management.clinet_module.dto.ClientResponse(
+    SELECT new com.cyberalcon.client_management.client_module.dto.ClientResponse(
         c.id,
         c.name,
         c.email,
