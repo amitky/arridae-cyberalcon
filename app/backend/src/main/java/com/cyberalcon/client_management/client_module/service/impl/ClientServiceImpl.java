@@ -16,6 +16,7 @@ import com.cyberalcon.client_management.subscription_module.repository.Subscript
 import com.cyberalcon.client_management.subscription_module.service.SubscriptionService;
 import com.cyberalcon.exception.BusinessException;
 import com.cyberalcon.resetpassword.service.EmailService;
+import com.cyberalcon.user_management.dto.DeactivationSource;
 import com.cyberalcon.user_management.dto.PagedResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -80,53 +81,47 @@ public class ClientServiceImpl implements ClientService {
         );
     }
 
-    @Transactional
     @Override
+    @Transactional
     public void deactivateClient(Long clientId) {
-
         log.info("Request received to deactivate client with id={}", clientId);
 
         Client client = clientRepository.findById(clientId)
                 .orElseThrow(() -> new BusinessException("Client does not exist"));
 
         if (!client.isEnable()) {
-            log.warn("Client {} is already deactivated", clientId);
             throw new BusinessException("Client is already deactivated");
         }
 
-        // Deactivate client
         client.setEnable(false);
         clientRepository.save(client);
 
-        // Deactivate all active users of the client
-        int affectedUsers = userAccountRepository.deactivateUsersByClientId(clientId);
+        int affectedUsers =
+                userAccountRepository.deactivateUsersByClientId(clientId, DeactivationSource.CLIENT_INACTIVE);
 
-        log.info("Client {} deactivated successfully. {} associated users deactivated.",
+        log.info("Client {} deactivated. {} users deactivated",
                 clientId, affectedUsers);
     }
 
-    @Transactional
     @Override
+    @Transactional
     public void activateClient(Long clientId) {
-
         log.info("Request received to activate client with id={}", clientId);
 
         Client client = clientRepository.findById(clientId)
                 .orElseThrow(() -> new BusinessException("Client does not exist"));
 
         if (client.isEnable()) {
-            log.warn("Client {} is already active", clientId);
             throw new BusinessException("Client is already active");
         }
 
-        // Activate client
         client.setEnable(true);
         clientRepository.save(client);
 
-        // Activate all inactive users of the client
-        int affectedUsers = userAccountRepository.activateUsersByClientId(clientId);
+        int affectedUsers =
+                userAccountRepository.activateUsersDeactivatedByClient(clientId);
 
-        log.info("Client {} activated successfully. {} associated users activated.",
+        log.info("Client {} activated. {} users activated",
                 clientId, affectedUsers);
     }
 

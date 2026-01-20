@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 
 public class UserListResponse {
 
+
     private Long id;
     private String username;
     private String email;
@@ -19,4 +20,27 @@ public class UserListResponse {
     private String clientName;
     private boolean active;
     private LocalDateTime createdAt;
+    private boolean canReactivate;
+
+    public UserListResponse(
+            Long id,
+            String username,
+            String email,
+            String firstName,
+            String lastName,
+            UserType userType,
+            String clientName,
+            boolean active,
+            LocalDateTime createdAt
+    ) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.userType = userType;
+        this.clientName = clientName;
+        this.active = active;
+        this.createdAt = createdAt;
+    }
 }

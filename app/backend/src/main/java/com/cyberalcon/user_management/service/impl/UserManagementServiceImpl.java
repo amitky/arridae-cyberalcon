@@ -56,6 +56,12 @@ public class UserManagementServiceImpl implements UserManagementService {
                         pageable
                 );
 
+        users.forEach(dto -> {
+            UserAccount user =
+                    userAccountRepository.findById(dto.getId()).orElse(null);
+            dto.setCanReactivate(canReactivate(user));
+        });
+
         return new PagedResponse<>(
                 users.getContent(),
                 users.getNumber(),
@@ -234,6 +240,7 @@ public class UserManagementServiceImpl implements UserManagementService {
 
         user.setActive(false);
         user.setLocked(true);
+        user.setDeactivationSource(DeactivationSource.MANUAL_ADMIN);
         userAccountRepository.save(user);
 
         log.info(
@@ -278,9 +285,15 @@ public class UserManagementServiceImpl implements UserManagementService {
             throw new BusinessException("User is already active");
         }
 
+        if (user.getDeactivationSource() != DeactivationSource.CLIENT_INACTIVE) {
+            throw new BusinessException(
+                    "User cannot be reactivated because they were not deactivated by client inactivity"
+            );
+        }
 
         user.setActive(true);
         user.setLocked(false);
+        user.setDeactivationSource(null);
 
         userAccountRepository.save(user);
 
@@ -290,6 +303,19 @@ public class UserManagementServiceImpl implements UserManagementService {
                 user.getUsername(),
                 adminUsername
         );
+    }
+
+    private boolean canReactivate(UserAccount user) {
+
+        if (user == null) return false;
+        if (user.isActive()) return false;
+
+        if (user.getUserType() == UserType.INTERNAL) return true;
+
+        Client client = user.getClient();
+        if (client == null || !client.isEnable()) return false;
+
+        return user.getDeactivationSource() == DeactivationSource.CLIENT_INACTIVE;
     }
 
 

@@ -1,6 +1,7 @@
 package com.cyberalcon.auth.login.entity;
 
 import com.cyberalcon.client_management.client_module.entity.Client;
+import com.cyberalcon.user_management.dto.DeactivationSource;
 import com.cyberalcon.user_management.dto.UserType;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -75,5 +76,9 @@ public class UserAccount {
 
     @Column(name = "is_first_login", nullable = false)
     private boolean firstLogin;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "deactivation_source")
+    private DeactivationSource deactivationSource;
 }
 
