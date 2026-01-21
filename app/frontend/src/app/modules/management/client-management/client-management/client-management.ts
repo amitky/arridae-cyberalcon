@@ -69,6 +69,10 @@ export class ClientManagement implements OnInit {
   clientResponses: ClientResoponse[] = [];
   clientResponse: ClientResoponse = {};
   isScroll: boolean = false;
+  submitted: boolean = false;
+  activeStep: number = 1;
+
+
 
   statuses!: any[];
 
@@ -77,8 +81,6 @@ export class ClientManagement implements OnInit {
   cols!: Column[];
 
   exportColumns!: ExportColumn[];
-
-  activeStep = 1;
 
   subscriptionResponse: SubscriptionResponse[] = [];
 
@@ -179,6 +181,13 @@ export class ClientManagement implements OnInit {
     return this.subscriptionResponse
       .filter(sub => selectedIds.includes(sub.id))
       .map(sub => sub.name);
+  }
+
+  onDialogClose() {
+    this.clientForm.reset();
+    this.submitted = false;
+    this.activeStep = 1;
+
   }
 
   saveClient() {

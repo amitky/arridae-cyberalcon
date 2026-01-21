@@ -17,8 +17,7 @@
                     <input pInputText type="text" (input)="onSearch($event.target.value)"
                         placeholder="Search ClientName..." style="width: 15rem; padding: .3rem; height: auto;" />
                     <i class="pi pi-search" style="position: relative; left: -1.8rem; font-size: 0.9rem;"></i>
-                    <!-- <p-button label="Filter" icon="pi pi-filter" severity="help" class="mx-4"
-                        (onClick)="applyFilter()" /> -->
+
 
                 </div>
             </div>
@@ -88,7 +87,7 @@
 
 
     <p-dialog [(visible)]="clientDialog" [style]="{ width: '50%', height: '100%' }" header="Client Details"
-        [modal]="true">
+        [modal]="true" (onHide)="onDialogClose()">
         <div *ngIf="isScroll" class="dialog-spinner">
             <p-progress-spinner ariaLabel="loading"></p-progress-spinner>
         </div>
@@ -103,10 +102,8 @@
                     <p-step-panel>
                         <ng-template #content let-activateCallback="activateCallback">
 
-                            <!-- CLIENT DETAILS -->
                             <div formGroupName="client">
 
-                                <!-- Client Name -->
                                 <div class="mb-2">
                                     <label class="form-label fw-bold">
                                         Client Name <span class="text-danger">*</span>
@@ -124,7 +121,6 @@
                                     }
                                 </div>
 
-                                <!-- Email -->
                                 <div class="mb-2">
                                     <label class="form-label fw-bold">
                                         Email <span class="text-danger">*</span>
@@ -173,21 +169,36 @@
                                 @for (subscription of subscriptionResponse; track subscription.id) {
                                 <div class="mb-3">
 
-                                    <!-- Subscription checkbox -->
-                                    <div class="form-check">
+                                    <div class="form-check"
+                                        style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+
                                         <input class="form-check-input" type="checkbox" [id]="'sub-' + subscription.id"
                                             [checked]="clientForm.value.subscriptions?.includes(subscription.id)"
-                                            (change)="onSubscriptionChange(subscription.id, $event)" />
+                                            (change)="onSubscriptionChange(subscription.id, $event)" style="
+                                      width: 15px;
+                                      height: 15px;
+                                      cursor: pointer;
+                                      border: 1px solid #111827;
+                                    " />
 
-                                        <label class="form-check-label" [for]="'sub-' + subscription.id">
+                                        <label class="form-check-label" [for]="'sub-' + subscription.id" style="
+                                      font-size: 1rem;
+                                      font-weight: 600;
+                                      color: #1f2933;
+                                    ">
                                             {{ subscription.name }}
                                         </label>
+
                                     </div>
 
-                                    <!-- Sub-subscriptions list (no checkbox) -->
+
                                     <ul class="ms-4 mt-1 text-muted">
                                         @for (sub of subscription.subSubscriptions; track sub.id) {
-                                        <li>{{ sub.name }}</li>
+                                        <li style="
+                                      font-size: .9rem;
+                                      color: #424345;
+
+                                    ">{{ sub.name }}</li>
                                         }
                                     </ul>
 
@@ -196,28 +207,8 @@
                                 }
 
 
-
-                                <!-- <div class="form-check mb-2">
-                                    <input class="form-check-input" type="checkbox" id="sub-billing"
-                                        [checked]="clientForm.value.subscriptions?.includes(3)"
-                                        (change)="onSubscriptionChange(3, $event)">
-                                    <label class="form-check-label" for="sub-billing">
-                                        Billing
-                                    </label>
-                                </div>
-
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input" type="checkbox" id="sub-analytics"
-                                        [checked]="clientForm.value.subscriptions?.includes(5)"
-                                        (change)="onSubscriptionChange(5, $event)">
-                                    <label class="form-check-label" for="sub-analytics">
-                                        Analytics
-                                    </label>
-                                </div> -->
-
                             </div>
 
-                            <!-- FOOTER -->
                             <div class="mt-4 d-flex gap-2">
                                 <p-button label="Back" severity="secondary" (onClick)="activateCallback(1)" />
 

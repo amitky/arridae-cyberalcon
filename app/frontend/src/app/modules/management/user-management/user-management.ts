@@ -105,7 +105,7 @@ export class UserManagement implements OnInit {
       Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&()[\]{}^#~+=_-]).{12,}$/)
     ]),
     againpassword: new FormControl("", [Validators.required]),
-    roles: new FormControl("USER"),
+    roles: new FormControl(""),
     userType: new FormControl('INTERNAL', Validators.required),
     clientId: new FormControl(null),
     clientName: new FormControl(''),
@@ -251,8 +251,7 @@ export class UserManagement implements OnInit {
   }
 
   editUser(userResponse: any) {
-    // this.userResponse = { ...userResponse };
-    // this.userDialog = true;
+
   }
 
   deleteUser(user: UserResponse) {
@@ -415,15 +414,6 @@ export class UserManagement implements OnInit {
   }
 
 
-  // findIndexById(id: number): number {
-  //   return this.userResponses.findIndex(u => u.id === id);
-  // }
-
-  // createId(): string {
-  //   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  //   return Array.from({ length: 5 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join('');
-  // }
-
   getSeverity(status: string) {
     switch (status) {
       case 'true':
@@ -464,8 +454,14 @@ export class UserManagement implements OnInit {
       ...this.newUserForm.value
     };
     userData.active = true;
-    userData.roles = 'USER';
+    debugger;
     userData.clientId = this.isClientUser ? this.clients.find(c => c.clientName === userData.clientName)?.id || null : null;
+
+    if (userData.clientId != null) {
+      userData.roles = 'CLIENT_USER';
+    } else {
+      userData.roles = 'USER';
+    }
     delete userData.againpassword;
     this.isScroll = true;
 
@@ -595,18 +591,15 @@ export class UserManagement implements OnInit {
     });
   }
 
-  // disablePaste(event: Event): void {
-  //   event.preventDefault();
-  // }
-
-  // filterUsers() {
-  //   console.log('Filter values:', this.filterForm.value);
-  //   this.filterDialog = false;
-  // }
   resetPage() {
     this.filterForm.reset();
     this.filterDialog = false;
     this.loadUsersLazy({ first: 0, rows: this.rows });
+  }
+
+  onDialogClose() {
+    this.newUserForm.reset();
+    this.submitted = false;
   }
 
 

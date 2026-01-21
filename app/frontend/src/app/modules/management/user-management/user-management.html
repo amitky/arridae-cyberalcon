@@ -116,7 +116,8 @@
     </p-table>
 
 
-    <p-dialog [(visible)]="userDialog" [style]="{ width: '50%'}" header="User Details" [modal]="true">
+    <p-dialog [(visible)]="userDialog" [style]="{ width: '50%'}" header="User Details" [modal]="true"
+        (onHide)="onDialogClose()">
         <div *ngIf="isScroll" class="dialog-spinner">
             <p-progress-spinner ariaLabel="loading"></p-progress-spinner>
         </div>
