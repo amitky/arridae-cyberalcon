@@ -285,12 +285,6 @@ public class UserManagementServiceImpl implements UserManagementService {
             throw new BusinessException("User is already active");
         }
 
-        if (user.getDeactivationSource() != DeactivationSource.CLIENT_INACTIVE) {
-            throw new BusinessException(
-                    "User cannot be reactivated because they were not deactivated by client inactivity"
-            );
-        }
-
         user.setActive(true);
         user.setLocked(false);
         user.setDeactivationSource(null);
@@ -308,14 +302,15 @@ public class UserManagementServiceImpl implements UserManagementService {
     private boolean canReactivate(UserAccount user) {
 
         if (user == null) return false;
-        if (user.isActive()) return false;
 
         if (user.getUserType() == UserType.INTERNAL) return true;
+
+        if (user.isActive()) return false;
 
         Client client = user.getClient();
         if (client == null || !client.isEnable()) return false;
 
-        return user.getDeactivationSource() == DeactivationSource.CLIENT_INACTIVE;
+        return true;
     }
 
 

@@ -10,7 +10,7 @@ import java.util.List;
 @AllArgsConstructor
 public class CreateClientResponse {
 
-    private Long clientId;
+    private Long id;
     private String clientName;
     private String email;
 
