@@ -1,8 +1,7 @@
-package com.cyberalcon.audit.service;
+package com.cyberalcon.auth.audit.service.impl;
 
 import com.cyberalcon.auth.audit.dto.LoginStatus;
 import com.cyberalcon.auth.audit.entity.LoginAudit;
-import com.cyberalcon.auth.audit.service.impl.LoginAuditServiceImpl;
 import com.cyberalcon.auth.audit.repository.LoginAuditRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,6 +36,7 @@ class LoginAuditServiceImplTest {
 
     @Test
     void shouldSaveLoginAuditSuccessfully() {
+
         // when
         loginAuditService.recordLoginAttempt(
                 userId,
@@ -46,8 +46,11 @@ class LoginAuditServiceImplTest {
         );
 
         // then
-        ArgumentCaptor<LoginAudit> captor = ArgumentCaptor.forClass(LoginAudit.class);
-        verify(loginAuditRepository, times(1)).save(captor.capture());
+        ArgumentCaptor<LoginAudit> captor =
+                ArgumentCaptor.forClass(LoginAudit.class);
+
+        verify(loginAuditRepository, times(1))
+                .save(captor.capture());
 
         LoginAudit savedAudit = captor.getValue();
 
@@ -60,12 +63,13 @@ class LoginAuditServiceImplTest {
 
     @Test
     void shouldNotThrowExceptionWhenSaveFails() {
+
         // given
         doThrow(new RuntimeException("DB down"))
                 .when(loginAuditRepository)
                 .save(any(LoginAudit.class));
 
-        // when / then (no exception expected)
+        // when
         loginAuditService.recordLoginAttempt(
                 userId,
                 LoginStatus.FAILURE,
@@ -73,6 +77,8 @@ class LoginAuditServiceImplTest {
                 device
         );
 
-        verify(loginAuditRepository, times(1)).save(any(LoginAudit.class));
+        // then
+        verify(loginAuditRepository, times(1))
+                .save(any(LoginAudit.class));
     }
 }

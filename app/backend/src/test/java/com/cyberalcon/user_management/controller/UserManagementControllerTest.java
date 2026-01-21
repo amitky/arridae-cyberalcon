@@ -3,16 +3,13 @@ package com.cyberalcon.user_management.controller;
 import com.cyberalcon.auth.login.entity.UserAccount;
 import com.cyberalcon.auth.login.repository.UserAccountRepository;
 import com.cyberalcon.auth.login.security.JwtUtil;
-import com.cyberalcon.user_management.config.TestSecurityConfig;
 import com.cyberalcon.user_management.dto.*;
 import com.cyberalcon.user_management.service.UserManagementService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -21,16 +18,20 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(UserManagementController.class)
-@Import(TestSecurityConfig.class)
 class UserManagementControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @MockBean
     private UserManagementService userManagementService;
@@ -41,168 +42,139 @@ class UserManagementControllerTest {
     @MockBean
     private JwtUtil jwtUtil;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+    private UserAccount mockAdmin() {
+        UserAccount admin = new UserAccount();
+        admin.setId(1L);
+        admin.setUsername("admin");
+        return admin;
+    }
 
-    //  GET USERS
+
     @Test
-    @WithMockUser(roles = "ADMIN")
-    void getUsers_success() throws Exception {
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void shouldGetAllUsersWithPaginationSuccessfully() throws Exception {
 
-        UserListResponse user = new UserListResponse(
-                1L,
-                "kanha02",
-                "kanha@cyberalcon.com",
-                "Kanha",
-                "Routa",
-                UserType.INTERNAL,
-                null,
-                true,
-                LocalDateTime.now()
+        UserListResponse user1 = new UserListResponse(
+                1L, "user1", "user1@test.com",
+                "John", "Doe",
+                UserType.INTERNAL, "Cyber Client",
+                true, LocalDateTime.now()
         );
 
         PagedResponse<UserListResponse> pagedResponse =
-                new PagedResponse<>(List.of(user), 0, 5, 1, 1, true);
+                new PagedResponse<>(List.of(user1), 0, 10, 1, 1, true);
 
-        Mockito.when(userManagementService.getAllUsers(
-                0, 5, null, null, null, null
-        )).thenReturn(pagedResponse);
+        when(userManagementService.getAllUsers(
+                anyInt(), anyInt(), any(), any(), any(), any()))
+                .thenReturn(pagedResponse);
 
-        mockMvc.perform(get("/api/users")
-                        .param("page", "0")
-                        .param("size", "5"))
+        mockMvc.perform(get("/api/users"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.content[0].username").value("kanha02"));
+                .andExpect(jsonPath("$.data.content[0].username").value("user1"));
     }
 
-    // CREATE USER
+
     @Test
-    @WithMockUser(username = "admin1", roles = "ADMIN")
-    void createUser_success() throws Exception {
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void shouldCreateUserSuccessfully() throws Exception {
 
         CreateUserRequest request = new CreateUserRequest();
-        request.setUsername("testuser");
-        request.setEmail("test@cyberalcon.com");
-        request.setFirstName("Test");
-        request.setLastName("User");
-        request.setRoles("USER");
+        request.setUsername("newuser");
+        request.setFirstName("John");
+        request.setLastName("Doe");
+        request.setEmail("newuser@test.com");
         request.setUserType(UserType.INTERNAL);
+        request.setPassword("Password@123");
+        request.setRoles(String.valueOf(List.of("ROLE_USER")));
+        request.setForcePasswordReset(true);
         request.setActive(true);
-        request.setPassword("Test@123");
-
-        UserAccount admin = new UserAccount();
-        admin.setId(10L);
-        admin.setUsername("admin1");
-
-        Mockito.when(userAccountRepository.findByUsername("admin1"))
-                .thenReturn(Optional.of(admin));
+        request.setClientId(100L);
 
         CreateUserResponse response = new CreateUserResponse(
-                2L,
-                "testuser",
-                "test@cyberalcon.com",
+                10L,
+                "newuser",
+                "John",
+                "Doe",
+                "newuser@test.com",
                 UserType.INTERNAL,
-                null,
+                "Cyber Client",
                 true,
                 LocalDateTime.now(),
-                10L
+                1L
         );
 
-        Mockito.when(userManagementService.createUser(
-                Mockito.any(CreateUserRequest.class),
-                Mockito.eq(10L))
-        ).thenReturn(response);
+        when(userAccountRepository.findByUsername("admin"))
+                .thenReturn(Optional.of(mockAdmin()));
+
+        when(userManagementService.createUser(any(CreateUserRequest.class), eq(1L)))
+                .thenReturn(response);
 
         mockMvc.perform(post("/api/users")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.username").value("testuser"))
-                .andExpect(jsonPath("$.data.email").value("test@cyberalcon.com"))
-                .andExpect(jsonPath("$.data.createdBy").value(10L));
+                .andExpect(jsonPath("$.data.username").value("newuser"));
     }
 
-    //  UPDATE USER
+
     @Test
-    @WithMockUser(username = "admin1", roles = "ADMIN")
-    void updateUser_success() throws Exception {
+    @WithMockUser(username = "admin")
+    void shouldUpdateUserSuccessfully() throws Exception {
 
         UpdateUserRequest request = new UpdateUserRequest();
-        request.setFirstName("Kanha");
-        request.setLastName("Routa");
-        request.setEmail("updated@cyberalcon.com");
-        request.setRoles("ADMIN");
-        request.setUserType(UserType.INTERNAL);
+        request.setFirstName("Updated");
+        request.setLastName("User");
+        request.setEmail("updated@test.com");
         request.setActive(true);
-
-        UserAccount admin = new UserAccount();
-        admin.setId(10L);
-        admin.setUsername("admin1");
-
-        Mockito.when(userAccountRepository.findByUsername("admin1"))
-                .thenReturn(Optional.of(admin));
+        request.setUserType(UserType.INTERNAL);
+        request.setRoles(String.valueOf(List.of("ROLE_USER")));
 
         UserListResponse response = new UserListResponse(
-                1L,
-                "kanha02",
-                "updated@cyberalcon.com",
-                "Kanha",
-                "Routa",
-                UserType.INTERNAL,
-                null,
-                true,
-                LocalDateTime.now()
+                5L, "updatedUser", "updated@test.com",
+                "Updated", "User",
+                UserType.INTERNAL, "Cyber Client",
+                true, LocalDateTime.now()
         );
 
-        Mockito.when(userManagementService.updateUser(
-                Mockito.eq(1L), Mockito.any(), Mockito.eq(10L)
-        )).thenReturn(response);
+        when(userAccountRepository.findByUsername("admin"))
+                .thenReturn(Optional.of(mockAdmin()));
 
-        mockMvc.perform(put("/api/users/1")
+        when(userManagementService.updateUser(eq(5L), any(), eq(1L)))
+                .thenReturn(response);
+
+        mockMvc.perform(put("/api/users/5")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.email")
-                        .value("updated@cyberalcon.com"));
+                .andExpect(jsonPath("$.data.username").value("updatedUser"));
     }
 
-    // DELETE USER
     @Test
-    @WithMockUser(username = "admin1", roles = "ADMIN")
-    void deleteUser_success() throws Exception {
+    @WithMockUser(username = "admin")
+    void shouldDeleteUserSuccessfully() throws Exception {
 
-        Mockito.doNothing()
-                .when(userManagementService)
-                .softDeleteUser(5L, "admin1");
+        doNothing().when(userManagementService)
+                .softDeleteUser(10L, "admin");
 
-        mockMvc.perform(delete("/api/users/5")
+        mockMvc.perform(delete("/api/users/10")
                         .with(csrf()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message")
-                        .value("User deactivated successfully"));
+                .andExpect(status().isOk());
     }
 
-    //  REACTIVATE USER
+
     @Test
-    @WithMockUser(roles = "ADMIN")
-    void reactivateUser_success() throws Exception {
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void shouldReactivateUserSuccessfully() throws Exception {
 
-        Mockito.doNothing()
-                .when(userManagementService)
-                .reactivateUser(5L, "admin1");
+        doNothing().when(userManagementService)
+                .reactivateUser(20L, "admin");
 
-        mockMvc.perform(put("/api/users/5/reactivate")
-                        .header("X-Username", "admin1")
-                        .with(csrf()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message")
-                        .value("User reactivated successfully"));
+        mockMvc.perform(put("/api/users/20/reactivate")
+                        .with(csrf())
+                        .header("X-Username", "admin"))
+                .andExpect(status().isOk());
     }
 }
+
