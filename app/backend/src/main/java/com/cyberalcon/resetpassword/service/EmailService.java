@@ -1,9 +1,12 @@
 package com.cyberalcon.resetpassword.service;
 
 import com.cyberalcon.client_management.subscription_module.dto.ClientSubscriptionWithModulesResponse;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -76,74 +79,124 @@ public class EmailService {
             List<ClientSubscriptionWithModulesResponse> subscriptions
     ) {
 
-        StringBuilder body = new StringBuilder();
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
-        body.append("Dear ").append(clientName).append(",\n\n");
-        body.append("Welcome to Arridae Infose Security Platform.\n\n");
-        body.append("Your organization has been successfully onboarded with the following access details:\n\n");
+            helper.setTo(to);
+            helper.setSubject("Arridae Infose | Client Onboarding Confirmation");
 
-        body.append("========================================\n");
-        body.append("CLIENT DETAILS\n");
-        body.append("========================================\n");
-        body.append("Client Name : ").append(clientName).append("\n");
-        body.append("Registered Email : ").append(to).append("\n\n");
+            StringBuilder html = new StringBuilder();
 
-        body.append("========================================\n");
-        body.append("SUBSCRIPTIONS & MODULE ACCESS\n");
-        body.append("========================================\n\n");
+            //Email Header
+            html.append("<html><body style='font-family:Arial, sans-serif; color:#333;'>");
 
-        for (ClientSubscriptionWithModulesResponse subscription : subscriptions) {
+            html.append("<h2 style='color:#0A3D62;'>Welcome to Arridae Infose Security Platform</h2>");
 
-            body.append("► Subscription: ")
-                    .append(subscription.getSubscriptionName())
-                    .append(" (")
-                    .append(subscription.getSubscriptionCode())
-                    .append(")\n");
+            html.append("<p>Dear <b>")
+                    .append(clientName)
+                    .append("</b>,</p>");
 
-            body.append("  Base URL: ")
-                    .append(subscription.getSubscriptionUrl())
-                    .append("\n");
+            html.append("<p>")
+                    .append("We are pleased to inform you that your organization has been successfully ")
+                    .append("onboarded to the <b>Arridae Infose Security Platform</b>.")
+                    .append("</p>");
 
-            if (subscription.getSubSubscriptions() == null ||
-                    subscription.getSubSubscriptions().isEmpty()) {
+            // Client Details
+            html.append("<h3 style='color:#0A3D62;'>Client Details</h3>");
+            html.append("<table style='border-collapse:collapse; width:60%;'>");
 
-                body.append("  - No sub-modules assigned\n");
+            html.append("<tr>")
+                    .append("<td style='border:1px solid #ccc; padding:8px;'><b>Client Name</b></td>")
+                    .append("<td style='border:1px solid #ccc; padding:8px;'>")
+                    .append(clientName)
+                    .append("</td>")
+                    .append("</tr>");
 
-            } else {
-                body.append("  Sub-Modules:\n");
-                for (var sub : subscription.getSubSubscriptions()) {
-                    body.append("    • ")
-                            .append(sub.getName())
-                            .append(" (")
-                            .append(sub.getCode())
-                            .append(")\n");
-                    body.append("      URL: ")
-                            .append(sub.getExternalUrl())
-                            .append("\n");
+            html.append("<tr>")
+                    .append("<td style='border:1px solid #ccc; padding:8px;'><b>Registered Email</b></td>")
+                    .append("<td style='border:1px solid #ccc; padding:8px;'>")
+                    .append(to)
+                    .append("</td>")
+                    .append("</tr>");
+
+            html.append("</table>");
+
+            //Subscription Details
+            html.append("<h3 style='color:#0A3D62; margin-top:20px;'>Subscription & Module Access</h3>");
+
+            for (ClientSubscriptionWithModulesResponse subscription : subscriptions) {
+
+                // Subscription Info
+                html.append("<table style='border-collapse:collapse; width:100%; margin-bottom:15px;'>");
+
+                html.append("<tr style='background-color:#f2f2f2;'>")
+                        .append("<th style='border:1px solid #ccc; padding:10px; text-align:left;'>Subscription</th>")
+                        .append("<th style='border:1px solid #ccc; padding:10px; text-align:left;'>Access URL</th>")
+                        .append("</tr>");
+
+                html.append("<tr>")
+                        .append("<td style='border:1px solid #ccc; padding:10px;'>")
+                        .append(subscription.getSubscriptionName())
+                        .append(" (")
+                        .append(subscription.getSubscriptionCode())
+                        .append(")</td>")
+                        .append("<td style='border:1px solid #ccc; padding:10px;'>")
+                        .append(subscription.getSubscriptionUrl())
+                        .append("</td>")
+                        .append("</tr>");
+
+                html.append("</table>");
+
+                // Sub-Modules
+                if (subscription.getSubSubscriptions() != null &&
+                        !subscription.getSubSubscriptions().isEmpty()) {
+
+                    html.append("<table style='border-collapse:collapse; width:100%; margin-bottom:25px;'>");
+
+                    html.append("<tr style='background-color:#e8f0fe;'>")
+                            .append("<th style='border:1px solid #ccc; padding:8px;'>Module Name</th>")
+                            .append("<th style='border:1px solid #ccc; padding:8px;'>Module Code</th>")
+                            .append("<th style='border:1px solid #ccc; padding:8px;'>Module URL</th>")
+                            .append("</tr>");
+
+                    for (var sub : subscription.getSubSubscriptions()) {
+                        html.append("<tr>")
+                                .append("<td style='border:1px solid #ccc; padding:8px;'>")
+                                .append(sub.getName())
+                                .append("</td>")
+                                .append("<td style='border:1px solid #ccc; padding:8px;'>")
+                                .append(sub.getCode())
+                                .append("</td>")
+                                .append("<td style='border:1px solid #ccc; padding:8px;'>")
+                                .append(sub.getExternalUrl())
+                                .append("</td>")
+                                .append("</tr>");
+                    }
+
+                    html.append("</table>");
                 }
             }
-            body.append("\n");
+
+            //Footer
+            html.append("<p style='margin-top:30px;'>")
+                    .append("Regards,<br>")
+                    .append("<b>Arridae Infose Engineering Team</b>")
+                    .append("</p>");
+
+            html.append("<hr>");
+            html.append("<p style='font-size:12px; color:#777;'>")
+                    .append("This is an automated email. Please do not reply.")
+                    .append("</p>");
+
+            html.append("</body></html>");
+
+            helper.setText(html.toString(), true);
+            mailSender.send(mimeMessage);
+
+        } catch (MessagingException e) {
+            throw new RuntimeException("Failed to send client onboarding email", e);
         }
-
-        body.append("========================================\n");
-        body.append("NEXT STEPS\n");
-        body.append("========================================\n");
-        body.append("• Login using your assigned credentials\n");
-        body.append("• Access only the modules listed above\n");
-        body.append("• Contact support for any access issues\n\n");
-
-        body.append("Regards,\n");
-        body.append("Arridae Infose Security Team\n");
-        body.append("--------------------------------------------------\n");
-        body.append("This is an automated email. Please do not reply.");
-
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(to);
-        message.setSubject("Welcome to Arridae Infose | Client Access Details");
-        message.setText(body.toString());
-
-        mailSender.send(message);
     }
-
 
 }
