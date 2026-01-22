@@ -17,6 +17,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -90,7 +92,19 @@ public class UserManagementServiceImpl implements UserManagementService {
             throw new BusinessException("Email already exists");
         }
 
-        // Validate userType ↔ client mapping
+        // Validate client status if client is active then only user can be created
+        if(request.getClientId() != null) {
+
+            Optional<Client> clientOptional = clientRepository.findById(request.getClientId());
+            clientOptional.ifPresent(client -> {
+                if (!client.isEnable()) {
+                    log.warn("Attempt to create client_user for inactive clientId={}", request.getClientId());
+                    throw new BusinessException("Cannot create client user for an inactive client");
+                }
+            });
+        }
+
+        // Validate userType client mapping
         Client client = null;
 
         if (request.getUserType() == UserType.CLIENT) {

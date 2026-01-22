@@ -84,14 +84,14 @@ public class EmailService {
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
             helper.setTo(to);
-            helper.setSubject("Arridae Infose | Client Onboarding Confirmation");
+            helper.setSubject("Arridae Infosec | Client Onboarding Confirmation");
 
             StringBuilder html = new StringBuilder();
 
             //Email Header
             html.append("<html><body style='font-family:Arial, sans-serif; color:#333;'>");
 
-            html.append("<h2 style='color:#0A3D62;'>Welcome to Arridae Infose Security Platform</h2>");
+            html.append("<h2 style='color:#0A3D62;'>Welcome to Arridae Infosec Security Platform</h2>");
 
             html.append("<p>Dear <b>")
                     .append(clientName)
@@ -99,7 +99,7 @@ public class EmailService {
 
             html.append("<p>")
                     .append("We are pleased to inform you that your organization has been successfully ")
-                    .append("onboarded to the <b>Arridae Infose Security Platform</b>.")
+                    .append("onboarded to the <b>Arridae Infosec Security Platform</b>.")
                     .append("</p>");
 
             // Client Details
@@ -181,7 +181,7 @@ public class EmailService {
             //Footer
             html.append("<p style='margin-top:30px;'>")
                     .append("Regards,<br>")
-                    .append("<b>Arridae Infose Engineering Team</b>")
+                    .append("<b>Arridae Infosec Engineering Team</b>")
                     .append("</p>");
 
             html.append("<hr>");
