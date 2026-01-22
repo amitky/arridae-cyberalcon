@@ -15,7 +15,7 @@ export class Navbar {
 
   constructor(private router: Router, private http: HttpClient) { }
 
-  isClient(): boolean {
+  isClientUser(): boolean {
     return localStorage.getItem('user_role') === 'CLIENT_USER';
   }
   isAdmin(): boolean {

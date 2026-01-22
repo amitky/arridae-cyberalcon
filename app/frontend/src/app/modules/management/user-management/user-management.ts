@@ -139,8 +139,8 @@ export class UserManagement implements OnInit {
 
 
   ngOnInit() {
-    this.loadUsersLazy({ first: 0, rows: this.rows });
-    this.getClientList();
+    // this.loadUsersLazy({ first: 0, rows: this.rows });
+    // this.getClientList();
     this.newUserForm.get('userType')?.valueChanges.subscribe(value => {
       this.onUserTypeChange(value);
     });
@@ -228,6 +228,8 @@ export class UserManagement implements OnInit {
   }
 
   applyFilter() {
+    this.getClientList();
+
     this.filterDialog = true;
   }
 

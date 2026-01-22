@@ -226,6 +226,7 @@ export class ClientManagement implements OnInit {
 
         this.clientForm.reset();
         this.clientDialog = false;
+
       },
       error: (err) => {
         this.isScroll = false;

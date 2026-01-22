@@ -89,8 +89,12 @@ export class ResetPasswordComponent implements OnInit {
           detail: res.message || 'Password reset successful',
           life: 3000
         });
+
         this.resetForm.reset();
-        this.router.navigate(['/login']);
+
+        setTimeout(() => {
+          this.router.navigate(['/login']);
+        }, 3000);
       },
       error: err => {
         this.messageService.add({
@@ -101,5 +105,6 @@ export class ResetPasswordComponent implements OnInit {
         });
       }
     });
+
   }
 }
