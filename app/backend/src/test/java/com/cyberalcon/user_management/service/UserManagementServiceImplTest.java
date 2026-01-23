@@ -130,7 +130,7 @@ class UserManagementServiceImplTest {
         assertTrue(response.isActive());
 
         verify(emailService, times(1))
-                .sendNewUserCredentialsEmail(any(), any(), any(), any(), any());
+                .sendNewUserCredentialsEmail(any(), any(), any(), any());
     }
 
 

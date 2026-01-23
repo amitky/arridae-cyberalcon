@@ -51,8 +51,7 @@ public class EmailService {
             String to,
             String name,
             String username,
-            String password,
-            String changePasswordLink
+            String password
     ) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
@@ -63,8 +62,8 @@ public class EmailService {
                         "Your account has been created.\n\n" +
                         "Username: " + username + "\n" +
                         "Temporary Password: " + password + "\n\n" +
-                        "Please change your password using the link below:\n" +
-                        changePasswordLink +
+                        "Please change your password and login again using the link below:\n" +
+                        changePasswordLink + "\n\n" +
                         "For security reasons, change your password immediately after login.\n\n" +
                         "Regards,\n" +
                         "CyberAlcon Team"

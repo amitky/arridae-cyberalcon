@@ -156,15 +156,11 @@ public class UserManagementServiceImpl implements UserManagementService {
 
             log.info("Force password change enabled, sending credentials email to user={}", user.getUsername());
 
-            String frontendChangePasswordUrl =
-                    "https://frontend-url/change-password"; // config later
-
             emailService.sendNewUserCredentialsEmail(
                     user.getEmail(),
                     user.getFirstName(),
                     user.getUsername(),
-                    request.getPassword(),
-                    frontendChangePasswordUrl
+                    request.getPassword()
             );
         }
 
