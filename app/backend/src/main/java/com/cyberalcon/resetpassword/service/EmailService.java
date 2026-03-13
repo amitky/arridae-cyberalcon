@@ -22,6 +22,7 @@ public class EmailService {
     public void sendPasswordResetEmail(String to, String name, String resetLink) {
 
         SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("noreplyarridae@gmail.com");
         message.setTo(to);
         message.setSubject("Reset Your Password");
         message.setText(
@@ -54,6 +55,7 @@ public class EmailService {
             String password
     ) {
         SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("noreplyarridae@gmail.com");
         message.setTo(to);
         message.setSubject("Your Account Credentials");
 
@@ -62,8 +64,8 @@ public class EmailService {
                         "Your account has been created.\n\n" +
                         "Username: " + username + "\n" +
                         "Temporary Password: " + password + "\n\n" +
-                        "Please change your password and login again using the link below:\n" +
-                        changePasswordLink + "\n\n" +
+                        "Please change your password using the link below:\n" +
+                        changePasswordLink +
                         "For security reasons, change your password immediately after login.\n\n" +
                         "Regards,\n" +
                         "CyberAlcon Team"
@@ -81,6 +83,7 @@ public class EmailService {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            helper.setFrom("noreplyarridae@gmail.com");
 
             helper.setTo(to);
             helper.setSubject("Arridae Infosec | Client Onboarding Confirmation");
