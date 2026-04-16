@@ -1,42 +1,128 @@
-.center-div{
-    display:flex;
-  justify-content:center; /* horizontal */
-  align-items:center;     /* vertical */
-}
-.sub-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 28px;   /* small vertical, larger horizontal */
-  padding: 12px 20px;
+.main-wrapper {
+  background: #f5f7fa;
+  min-height: 100vh;
+  padding: 20px;
 }
 
-.sub-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: none;
-  background: none;
-  cursor: pointer;
-  color: #ff3d00;
-  font-weight: 500;
-  padding: 6px 10px;
-  white-space: nowrap;
+/* 2-column layout like Wazuh */
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
 }
 
-.sub-item:hover {
-  background: #fff3ef;
-  border-radius: 6px;
+/* Section box */
+.section-card {
+  background: #fff;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  padding: 30px 20px;   /* increased padding */
+  min-height: 150px;    /* 👈 control height here */
+  position: relative;
 }
 
-.sub-icon {
-  background: #e6f4ea;
-  padding: 6px;
-  border-radius: 50%;
-  font-size: 16px;
-}
-
-.sub-text {
+/* Floating header style */
+.section-header {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);  /* 👈 centers it */
+  background: #fff;
+  padding: 2px 14px;
   font-size: 14px;
+  font-weight: 600;
+  color: #555;
+  border: 1px solid #dcdcdc;
+  border-radius: 20px;
 }
 
+/* Inner grid */
+.sub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;   /* 👈 more spacing */
+  margin-top: 15px;
+}
+
+/* Small cards */
+.sub-card {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid #e0e0e0;
+  padding: 18px 16px;   /* 👈 increased */
+  border-radius: 8px;
+  cursor: pointer;
+  background: #fafafa;
+  min-height: 50px;     /* 👈 control height */
+  transition: all 0.2s ease;
+}
+
+.sub-card:hover {
+  background: #f1f5ff;
+  border-color: #bcd0ff;
+}
+
+/* Icon */
+.icon {
+  font-size: 26px;      /* 👈 bigger icon */
+  color: #3b82f6;
+}
+
+/* Text */
+.text-content .title {
+  font-size: 16px;      /* 👈 bigger font */
+  font-weight: 600;
+}
+
+.text-content .desc {
+  font-size: 13px;
+  color: #777;
+}
+
+
+.top-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border-radius: 8px;
+  padding: 15px 20px;
+  margin-bottom: 20px;
+  border: 1px solid #dcdcdc;
+}
+
+.stat-box {
+  text-align: center;
+  flex: 1;
+}
+
+.stat-number {
+  font-size: 22px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Colors like Wazuh */
+.stat-number.active {
+  color: #2e7d32;   /* green */
+}
+
+.stat-number.danger {
+  color: #d32f2f;   /* red */
+}
+
+.stat-number.warning {
+  color: #f9a825;   /* yellow */
+}
+
+.stat-number.muted {
+  color: #777;      /* grey */
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #2b2b2b;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}

@@ -1,39 +1,77 @@
-<div style="min-height: 100vh; background-color: rgb(189, 188, 188); padding: 12px;">
+<div class="top-stats py-4">
 
-    @for (subscription of subscriptions; track subscription.subscriptionId) {
+    <div class="stat-box">
+        <div class="stat-label">Total Agents</div>
+        <div class="stat-number">3</div>
 
-    <div class="container-fluid mt-4 d-flex justify-content-center">
+    </div>
 
-        <div class="bg-white shadow-sm rounded" style="height:30vh;width:85%;padding:16px;
-                display:flex;flex-direction:column;
-                justify-content:center;align-items:center;">
+    <div class="stat-box">
+        <div class="stat-label">Active Agents</div>
+        <div class="stat-number active">2</div>
 
-            <!-- Line 1 -->
-            <h2 class="m-2">{{ subscription.subscriptionName }}</h2>
+    </div>
 
-            <!-- Line 2 -->
-            <div class="sub-row">
-                @for (subSubscription of subscription.subSubscriptions; track subSubscription.id) {
-                <button class="sub-item" [routerLink]="['/layout/dashboard/sub-subscription']"
-                    [queryParams]="{ module: subscription.subscriptionCode, item: subSubscription.code, id: subSubscription.id}">
+    <div class="stat-box">
+        <div class="stat-label">Disconnected Agents</div>
+        <div class="stat-number danger">0</div>
 
-                    <span class="sub-icon material-icons">
-                        {{ subSubscription.icon.split(':')[1] }}
-                    </span>
+    </div>
 
-                    <span class="sub-text">{{ subSubscription.name }}</span>
-                </button>
-                }
+    <div class="stat-box">
+        <div class="stat-label">Pending Agents</div>
+        <div class="stat-number warning">0</div>
+
+    </div>
+
+    <div class="stat-box">
+        <div class="stat-label">Never Connected Agents</div>
+        <div class="stat-number muted">1</div>
+    </div>
+
+</div>
+<div class="subscription-container">
+    <div class="main-wrapper">
+
+        <div class="grid-container">
+
+            @for (subscription of subscriptions; track subscription.subscriptionId) {
+
+            <div class="section-card">
+
+                <!-- Section Header -->
+                <div class="section-header">
+                    {{ subscription.subscriptionName }}
+                </div>
+
+                <!-- Sub Items Grid -->
+                <div class="sub-grid">
+                    @for (subSubscription of subscription.subSubscriptions; track subSubscription.id) {
+
+                    <div class="sub-card" [routerLink]="['/layout/dashboard/sub-subscription']"
+                        [queryParams]="{ module: subscription.subscriptionCode, item: subSubscription.code, id: subSubscription.id }">
+
+                        <span class="material-icons icon">
+                            {{ subSubscription.icon.split(':')[1] }}
+                        </span>
+
+                        <div class="text-content">
+                            <div class="title">{{ subSubscription.name }}</div>
+                            <!-- Optional description if you have -->
+                            <!-- <div class="desc">{{ subSubscription.description }}</div> -->
+                        </div>
+
+                    </div>
+
+                    }
+                </div>
+
             </div>
 
-
-
-
+            }
 
         </div>
 
     </div>
-
-    }
 
 </div>
