@@ -16,6 +16,7 @@ export interface ClientSubSubscriptionResponse {
   code: string;
   name: string;
   icon: string;
+  description: string;
   externalUrl: string;
 }
 
