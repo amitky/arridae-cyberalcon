@@ -4,7 +4,6 @@
   padding: 20px;
 }
 
-/* 2-column layout like Wazuh */
 .grid-container {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -16,8 +15,8 @@
   background: #fff;
   border: 1px solid #dcdcdc;
   border-radius: 8px;
-  padding: 30px 20px;   /* increased padding */
-  min-height: 150px;    /* 👈 control height here */
+  padding: 30px 20px;  
+  min-height: 150px;    
   position: relative;
 }
 
@@ -26,7 +25,7 @@
   position: absolute;
   top: -12px;
   left: 50%;
-  transform: translateX(-50%);  /* 👈 centers it */
+  transform: translateX(-50%);  
   background: #fff;
   padding: 2px 14px;
   font-size: 14px;
@@ -40,7 +39,7 @@
 .sub-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;   /* 👈 more spacing */
+  gap: 16px;  
   margin-top: 15px;
 }
 
@@ -50,11 +49,11 @@
   gap: 14px;
   align-items: center;
   border: 1px solid #e0e0e0;
-  padding: 18px 16px;   /* 👈 increased */
+  padding: 18px 16px;   
   border-radius: 8px;
   cursor: pointer;
   background: #fafafa;
-  min-height: 50px;     /* 👈 control height */
+  min-height: 50px;   
   transition: all 0.2s ease;
 }
 
@@ -65,13 +64,13 @@
 
 /* Icon */
 .icon {
-  font-size: 26px;      /* 👈 bigger icon */
+  font-size: 26px;    
   color: #3b82f6;
 }
 
 /* Text */
 .text-content .title {
-  font-size: 16px;      /* 👈 bigger font */
+  font-size: 16px;      
   font-weight: 600;
 }
 
