@@ -104,6 +104,7 @@ class SubscriptionDashboardControllerTest {
                         "SUB_MOD_1",
                         "User Management",
                         "icon",
+                        "description",
                         "https://module.url"
                 );
 

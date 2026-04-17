@@ -15,6 +15,7 @@ class SubSubscriptionResponseTest {
                         "SUB_MOD_1",
                         "User Management",
                         "user-icon",
+                        "description",
                         "https://external.url"
                 );
 

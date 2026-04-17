@@ -80,6 +80,7 @@ class SubSubscriptionControllerTest {
                         "SUB_MOD_1",
                         "User Management",
                         "icon",
+                        "description",
                         "https://external.url"
                 );
 

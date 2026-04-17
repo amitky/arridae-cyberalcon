@@ -47,6 +47,7 @@ class SubscriptionServiceImplTest {
                         "SUB_MOD_1",
                         "Module One",
                         "icon",
+                        "description",
                         "https://module.url"
                 );
 

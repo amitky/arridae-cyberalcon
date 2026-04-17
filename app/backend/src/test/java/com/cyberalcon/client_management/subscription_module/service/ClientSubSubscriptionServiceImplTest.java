@@ -41,6 +41,7 @@ class ClientSubSubscriptionServiceImplTest {
                         "SUB_MOD_1",
                         "Module One",
                         "icon",
+                        "description",
                         "https://url"
                 );
 
