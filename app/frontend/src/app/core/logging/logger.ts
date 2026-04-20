@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 
 export enum LogLevel {
   TRACE = 'TRACE',
@@ -14,7 +15,7 @@ export enum LogLevel {
 })
 export class LoggerService {
 
-  private apiUrl = 'http://localhost:8080/api/logs';//create backend endpoint to store logs
+  private apiUrl: string = environment.baseUrl + 'logs'; //create backend endpoint to store logs
 
 
   public currentModule: string = '';

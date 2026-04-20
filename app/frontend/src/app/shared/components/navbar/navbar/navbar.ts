@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from "@angular/router";
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-navbar',
@@ -9,9 +10,6 @@ import { Router, RouterLink, RouterLinkActive } from "@angular/router";
   styleUrl: './navbar.scss',
 })
 export class Navbar {
-
-
-  baseUrl: string = 'http://localhost:8080/api';
 
   constructor(private router: Router, private http: HttpClient) { }
 
@@ -29,7 +27,7 @@ export class Navbar {
       Authorization: token ? `Bearer ${token}` : ''
     });
 
-    this.http.post(`${this.baseUrl}/auth/logout`, {}, { headers }).subscribe({
+    this.http.post(`${environment.baseUrl}auth/logout`, {}, { headers }).subscribe({
       next: (res: any) => {
         localStorage.clear();
         sessionStorage.clear();
